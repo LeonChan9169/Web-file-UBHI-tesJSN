@@ -90,7 +90,7 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
    <div class="row"><div><label for="a-ang">Angkatan</label><input id="a-ang" name="angkatan" placeholder="2023"></div><div><label for="a-mail">Email</label><input id="a-mail" name="email" type="email" placeholder="nama@kampus.example"></div></div>
    <label for="a-role">Peran</label><select id="a-role" name="role"><option value="mahasiswa">Mahasiswa (masuk ke dashboard)</option><option value="dosen">Dosen (memantau pengumpulan)</option><option value="admin">Admin (kelola semua data)</option></select>
    <button class="btn" type="submit">Tambah akun</button></form>
-  <div class="card tw"><h2>Daftar akun</h2><p class="hint" id="akun-cloud-hint">Daftar akun tersimpan terpusat di Apps Script setelah kunci sinkronisasi digunakan.</p><button class="btn g s" id="btn-impor-akun" type="button">Impor akun browser ke cloud</button><div id="l-akun"></div></div>
+  <div class="card tw"><h2>Daftar akun</h2><p class="hint" id="akun-cloud-hint">Gunakan kunci sinkronisasi admin untuk memuat daftar akun cloud dan menggabungkan akun lama dari browser ini.</p><div id="l-akun"></div></div>
  </section>
 
  <section class="grid" data-p="tugas" hidden>
@@ -263,24 +263,14 @@ $("#gas-save-key").addEventListener("click",async()=>{
  try{
   await DB.verifikasiAdmin(key);
   sessionStorage.setItem(GAS_KEY,key);
-  akunCloud=await DB.daftarAkunCloud(key);
-  $("#akun-cloud-hint").textContent="Daftar akun dimuat dari penyimpanan cloud.";
-  $("#btn-impor-akun").hidden=false;
+  const hasilAkun=await DB.imporAkunCloud(DB.muat().akun,key);
+  akunCloud=hasilAkun.accounts;
+  DB.kosongkanAkunLokal(akunCloud);
+  $("#akun-cloud-hint").textContent=`Daftar akun cloud dimuat. ${hasilAkun.added} akun lama dari browser ini disinkronkan.`;
   draw();
   gasStatus("Kunci terverifikasi untuk tab ini. Data akan disinkronkan otomatis.");
   toast("Kunci sinkronisasi terverifikasi.")
  }catch(error){gasStatus(error.message);toast("Kunci sinkronisasi gagal: "+error.message,1)}
-});
-$("#btn-impor-akun").addEventListener("click",async()=>{
- const key=gasKey();
- if(!key)return toast("Gunakan kunci sinkronisasi terlebih dahulu.",1);
- if(!confirm("Gabungkan akun dari browser ini ke daftar cloud? Akun yang sudah ada di cloud tidak akan ditimpa."))return;
- try{
-  const result=await DB.imporAkunCloud(DB.muat().akun,key);
-  akunCloud=result.accounts;DB.kosongkanAkunLokal(result.accounts);$("#btn-impor-akun").hidden=true;
-  $("#akun-cloud-hint").textContent=`${result.added} akun baru ditambahkan ke cloud. Daftar akun sekarang digunakan bersama semua perangkat.`;
-  draw();toast(`${result.added} akun berhasil disinkronkan.`);
- }catch(error){toast("Gagal menyinkronkan akun: "+error.message,1)}
 });
 $("#gas-bootstrap").addEventListener("click",async()=>{
  if(!confirm("Salin semua tugas dan materi lokal ke cloud? Data cloud yang ada akan diganti."))return;
