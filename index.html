@@ -12,6 +12,7 @@
 <link rel="preload" as="image" href="assets/logo-ubhi-lambang.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Inter:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/splash.css">
+<script src="js/apps-script-config.js"></script>
 <script src="js/db.js"></script>
 <script>/* Splash: dipasang sebelum render pertama. Tidak dipasang bila halaman akan mengalihkan (sudah login). Pengaman 6,5 dtk. */
 (function(d){try{if(location.hash!=="#keluar"&&DB.sesi())return}catch(e){}d.classList.add("splash-aktif");setTimeout(function(){d.classList.remove("splash-aktif")},6500)})(document.documentElement)</script>
