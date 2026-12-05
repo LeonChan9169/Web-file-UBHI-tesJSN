@@ -200,7 +200,7 @@ if(DB.appsScriptAktif()){
   cloudKosong=!pub.materi.length&&!pub.tugas.length;
   if(!cloudKosong){const d=DB.muat();d.materi=pub.materi;d.tugas=pub.tugas;DB.simpan(d)}
   $("#gas-bootstrap").hidden=!cloudKosong;
-  gasStatus(cloudKosong?"Cloud masih kosong. Simpan data lokal ke cloud satu kali.":"Tersambung · data dimuat dari Drive.");
+  gasStatus(pub.recoveryRequired?pub.recoveryMessage:cloudKosong?"Cloud masih kosong. Simpan data lokal ke cloud satu kali.":"Tersambung · data dimuat dari Drive.");
  }catch(error){gasStatus(error.message);toast("Gagal memuat data Apps Script: "+error.message,1)}
 }else{
  $("#sync-intro").textContent="Sinkron otomatis belum aktif. Deploy Apps Script, lalu masukkan URL-nya ke js/apps-script-config.js.";
