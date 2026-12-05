@@ -1,1 +1,1 @@
-window.SiTUASI_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzbtE2TjiLxhSXUOqnkiEHv1HXzlNOsn6q1BelKFsjCiP4gsDo6B9hXKBp8g6x7pWAduw/exec";
+window.SiTUASI_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyO17NoTK2Uu3l8OSTvdNkkp3ggPsKFqA8Ti8CQ-HLJGRpgzq0ZE4P8gaLk47d-XICd/exec";
