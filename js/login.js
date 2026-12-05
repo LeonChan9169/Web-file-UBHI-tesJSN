@@ -91,7 +91,7 @@ async function authenticate(username,password){
   // Cek ke localStorage lewat js/db.js (password dibandingkan sebagai hash, tidak disimpan sebagai teks asli).
   const r=await DB.masuk(username,password);
   if(r.ok) return {ok:true, redirect: r.role==="admin" || r.role==="dosen" ? "admin.html" : "dashboard.html"};
-  return {ok:false};
+  return {ok:false,message:r.message};
 }
 let sending=false;
 function setSending(on){
