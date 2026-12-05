@@ -88,7 +88,7 @@ eye.addEventListener("click",()=>{
 
 /* ===== Login ke server ===== */
 async function authenticate(username,password){
-  // Cek ke localStorage lewat js/db.js (password dibandingkan sebagai hash, tidak disimpan sebagai teks asli).
+  // DB memeriksa akun cloud tanpa kunci admin; kunci hanya dibutuhkan untuk pengelolaan akun.
   const r=await DB.masuk(username,password);
   if(r.ok) return {ok:true, redirect: r.role==="admin" || r.role==="dosen" ? "admin.html" : "dashboard.html"};
   return {ok:false,message:r.message};
