@@ -349,14 +349,20 @@ function dtBerkas(fs){const f=fs&&fs[0];if(!f)return;DT.err="";DT.file=null;
  if(fs.length>1)DT.err="Unggah satu berkas saja.";
  else if(!/\.(pdf|docx|zip)$/i.test(f.name))DT.err="Tipe berkas tidak didukung. Gunakan PDF, DOCX, atau ZIP.";
  else if(!f.size)DT.err="Berkas kosong. Pilih berkas lain.";
- else if(f.size>MAKS_MB*1048576)DT.err=`Ukuran berkas ${ukr(Math.ceil(f.size/1024))} melebihi batas ${MAKS_MB} MB. Pilih berkas yang lebih kecil.`;
- else DT.file={nama:f.name,kb:Math.max(1,Math.ceil(f.size/1024))};   // hanya nama dan ukuran; isi berkas tidak disimpan
+ else{const batasMb=DB.appsScriptAktif()?5:MAKS_MB;
+  if(f.size>batasMb*1048576)DT.err=`Ukuran berkas ${ukr(Math.ceil(f.size/1024))} melebihi batas ${batasMb} MB. Pilih berkas yang lebih kecil.`;
+  else DT.file={nama:f.name,kb:Math.max(1,Math.ceil(f.size/1024)),file:f}}
  dtRender(DT.file?"t-kirim":"t-pilih")}
-function dtKirim(){const t=S.tugas.find(x=>x.id==DT.id);if(!t||!DT.file)return;const n=Date.now(),lw=n>t.deadline;
- if(lw&&(sdh(t)||!BOLEH_TERLAMBAT)){DT.err="Batas waktu pengumpulan sudah lewat.";DT.file=null;dtRender("t-pilih");return}
- // TODO: POST /api/tugas/{id}/pengumpulan (multipart, berkas) lalu validasi ulang tipe dan ukuran di server; berkas tidak disimpan di localStorage
- const st=lw?"terlambat":"tepat";t.status=st;t.kirim={tgl:n,nama:DT.file.nama,kb:DT.file.kb};t.riw=[...t.riw,{tgl:n,st}].slice(-3);DB.simpanKumpul(t.dbId,t.kirim,t.riw);
- const rc=($("[data-a=t-kirim]")||document.body).getBoundingClientRect();DT.file=null;DT.edit=false;DT.err="";hit();renderAll(false);dtRender("t-ubah");if(st=="tepat")konfeti(rc.left+rc.width/2,rc.top+rc.height/2);toast(st=="tepat"?"Tugas berhasil dikumpulkan":"Tugas dikumpulkan dengan status Terlambat")}
+async function dtKirim(){const t=S.tugas.find(x=>x.id==DT.id);if(!t||!DT.file)return false;const n=Date.now(),lw=n>t.deadline;
+ if(lw&&(sdh(t)||!BOLEH_TERLAMBAT)){DT.err="Batas waktu pengumpulan sudah lewat.";DT.file=null;dtRender("t-pilih");return false}
+ const st=lw?"terlambat":"tepat";t.status=st;t.kirim={tgl:n,nama:DT.file.nama,kb:DT.file.kb};t.riw=[...t.riw,{tgl:n,st}].slice(-3);
+ const rc=($("[data-a=t-kirim]")||document.body).getBoundingClientRect();
+ try{
+  await DB.simpanKumpul(t.dbId,t.kirim,t.riw,DT.file.file);
+ }catch(error){
+  DT.err="Pengumpulan tersimpan di perangkat ini, tetapi sinkronasi gagal: "+error.message;dtRender("t-pilih");return false
+ }
+ DT.file=null;DT.edit=false;DT.err="";hit();renderAll(false);dtRender("t-ubah");if(st=="tepat")konfeti(rc.left+rc.width/2,rc.top+rc.height/2);toast(st=="tepat"?"Tugas berhasil dikumpulkan":"Tugas dikumpulkan dengan status Terlambat");return true}
 function dtAksi(a){
  if(a=="t-tutup")dtTutup();
  else if(a=="t-pilih")$("#tin").click();
@@ -553,7 +559,7 @@ function dtKirimV(){const b=$("#tdr [data-a=t-kirim]");
  const id=DT.id,f=DT.file;DT.up=true;b.style.minWidth=b.offsetWidth+"px";b.classList.add("ubx");b.setAttribute("aria-disabled","true");b.setAttribute("aria-busy","true");
  b.textContent="Mengunggah...";b.insertAdjacentHTML("beforeend",'<i class="ubr" aria-hidden="true"></i>');
  b.lastChild.animate({transform:["scaleX(0)","scaleX(1)"]},{duration:UPLOAD_MS,easing:"linear",fill:"backwards"});
- setTimeout(()=>{DT.up=false;if(!DT.on||DT.id!=id||DT.file!==f)return;dtKirim();if(DT.id==id&&!DT.err)dtSukses(id)},UPLOAD_MS)}
+ setTimeout(async()=>{DT.up=false;if(!DT.on||DT.id!=id||DT.file!==f)return;const ok=await dtKirim();if(ok&&DT.id==id&&!DT.err)dtSukses(id)},UPLOAD_MS)}
 /* Setelah berhasil: badge status pop, centang tergambar, baris Riwayat baru masuk dari kiri dengan latar --success-bg memudar 1 detik (angka KPI sudah berubah lewat cu()) */
 function dtSukses(id){const d=$("#tdr"),t=S.tugas.find(x=>x.id==id);if(!AN||!ISI_ANIMASI||!d||!t)return;
  $$(".tdh .tbd .bd:first-child,.dkv .bd",d).forEach(b=>EF.pop(b,0));
