@@ -171,42 +171,48 @@ const adaPub=p=>!!p&&Array.isArray(p.materi)&&Array.isArray(p.tugas);
 const sumber=pub=>adaPub(pub)?pub:(publikCache||muat()); // urutan: argumen pub, cache data.json, lalu fallback localStorage
 const tp=t=>String(t||"pdf").toLowerCase().replace(/[^a-z0-9]/g,"")||"pdf"; // tipe berkas aman dipakai sebagai ekstensi
 const gasUrl=()=>String(window.SiTUASI_APPS_SCRIPT_URL||"").trim();
-let gasFrame=null,gasOrigin="",gasReady=null,gasReadyResolve=null,gasSequence=0;
-const gasPending=new Map();
-function isGasOrigin(origin){
- try{const u=new URL(origin);return u.protocol==="https:"&&["script.google.com","script.googleusercontent.com"].includes(u.hostname)}catch(e){return false}
+let gasSequence=0;
+const jeda=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function gasJsonp(action,params){
+ return new Promise((resolve,reject)=>{
+  let endpoint;
+  try{
+   endpoint=new URL(gasUrl());
+   if(endpoint.protocol!=="https:"||endpoint.hostname!=="script.google.com")throw new Error();
+  }catch(e){reject(new Error("URL Apps Script tidak valid. Gunakan URL deployment /exec."));return}
+  const callback="__situasi_"+Date.now().toString(36)+"_"+(++gasSequence);
+  const script=document.createElement("script");let timer;
+  const selesai=()=>{clearTimeout(timer);delete window[callback];script.remove()};
+  window[callback]=response=>{selesai();if(response&&response.ok)resolve(response.data);else reject(new Error(String(response&&response.error||"Apps Script mengembalikan kesalahan.")))};
+  script.onerror=()=>{selesai();reject(new Error("Tidak dapat membaca respons Apps Script."))};
+  timer=setTimeout(()=>{selesai();reject(new Error("Apps Script tidak merespons. Periksa URL dan deployment web app."))},20000);
+  endpoint.searchParams.set("action",action);endpoint.searchParams.set("callback",callback);
+  Object.keys(params||{}).forEach(key=>endpoint.searchParams.set(key,params[key]));
+  endpoint.searchParams.set("_",String(Date.now()));
+  script.src=endpoint.toString();document.head.appendChild(script);
+ });
 }
-function terimaGas(e){
- if(!gasFrame||e.source!==gasFrame.contentWindow||!isGasOrigin(e.origin))return;
- if(e.data&&e.data.type==="situasi:bridge-ready"){gasOrigin=e.origin;if(gasReadyResolve){gasReadyResolve();gasReadyResolve=null}return}
- const req=e.data&&gasPending.get(e.data.id);if(!req)return;
- clearTimeout(req.timer);gasPending.delete(e.data.id);
- if(e.data.ok)req.resolve(e.data.value);else req.reject(new Error(String(e.data.value||"Apps Script gagal.")));
-}
-window.addEventListener("message",terimaGas);
-function siapGas(){
- if(gasReady)return gasReady;
- const url=gasUrl();
- if(!url) return Promise.reject(new Error("Alamat Apps Script belum dikonfigurasi."));
- let parsed;
- try{parsed=new URL(url)}catch(e){return Promise.reject(new Error("Alamat Apps Script tidak valid."))}
- if(parsed.protocol!=="https:"||parsed.hostname!=="script.google.com")return Promise.reject(new Error("Gunakan URL deployment Apps Script yang diawali https://script.google.com/macros/s/."));
- gasReady=new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>{gasReadyResolve=null;reject(new Error("Apps Script tidak merespons. Periksa URL dan deployment web app."))},20000);
-  gasReadyResolve=()=>{clearTimeout(timer);resolve()};
-  gasFrame=document.createElement("iframe");gasFrame.title="Koneksi sinkronisasi SiTUASI";gasFrame.hidden=true;gasFrame.src=url;document.body.appendChild(gasFrame);
- }).catch(e=>{gasReady=null;gasOrigin="";if(gasFrame){gasFrame.remove();gasFrame=null}throw e});
- return gasReady;
+function requestId(){
+ const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+ return Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
 }
 async function panggilGas(method,payload){
- await siapGas();
- if(!gasOrigin)throw new Error("Bridge Apps Script belum siap.");
- const id="g"+(++gasSequence)+Date.now().toString(36);
- return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>{gasPending.delete(id);reject(new Error("Permintaan Apps Script melewati batas waktu."))},30000);
-  gasPending.set(id,{resolve,reject,timer});
-  gasFrame.contentWindow.postMessage({type:"situasi:request",id,method,...payload},gasOrigin);
+ if(method==="getContent")return gasJsonp("content",{});
+ const id=requestId();
+ await fetch(gasUrl(),{
+  method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=UTF-8"},
+  body:JSON.stringify({...payload,action:method,requestId:id})
  });
+ const end=Date.now()+30000;
+ while(Date.now()<end){
+  const status=await gasJsonp("status",{id});
+  if(!status.pending){
+   if(status.ok)return status.value;
+   throw new Error(String(status.error||"Apps Script gagal memproses permintaan."));
+  }
+  await jeda(700);
+ }
+ throw new Error("Permintaan Apps Script melewati batas waktu.");
 }
 const appsScriptAktif=()=>!!gasUrl();
 const verifikasiAdmin=token=>panggilGas("verifyAdmin",{token});
