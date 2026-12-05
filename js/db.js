@@ -136,12 +136,19 @@ function selesaikanSemua(d,u){
 
 async function seed(){
  let d=baca(K,null);
- if(d&&d.v>=4)return;
+ const akun=async(username,pw,o)=>{const salt=uid();return{id:uid(),username,salt,pw:await hash(pw,salt),...o}};
+ if(d&&d.v>=4){
+  if(!d.akun.some(a=>a.username==="dosen")){
+   d.akun.push(await akun("dosen","Dosen 123",{nama:"Dosen Pengampu",nim:"",prodi:"Pendidikan Teknologi Informasi",kelas:"",role:"dosen"}));
+   tulis(K,d);
+  }
+  return;
+ }
  if(d)d.v=4;
  else{
-  const akun=async(username,pw,o)=>{const salt=uid();return{id:uid(),username,salt,pw:await hash(pw,salt),...o}};
   d={v:4,tugas:[],materi:[],akun:[
    await akun("admin","Admin 123",{nama:"Administrator",nim:"",prodi:"",kelas:"",role:"admin"}),
+   await akun("dosen","Dosen 123",{nama:"Dosen Pengampu",nim:"",prodi:"Pendidikan Teknologi Informasi",kelas:"",role:"dosen"}),
    await akun("LeonChan","Admin 123",{nama:"Leon Chan",nim:"2026010001",prodi:"Pendidikan Teknologi Informasi",kelas:"3A",angkatan:"2023",email:"leon.chan@kampus.example",role:"mahasiswa"})]}}
  const adaT=new Set(d.tugas.map(x=>x.judul)),adaM=new Set(d.materi.map(x=>x.judul));
  T0.forEach(a=>adaT.has(a[0])||d.tugas.push(mkT(a)));
@@ -264,8 +271,8 @@ async function masuk(u,p){await siap;
  if(!a||await hash(p,a.salt)!==a.pw)return{ok:false};
  tulis(SS,{username:a.username,role:a.role,exp:Date.now()+8*JAM});return{ok:true,role:a.role}}
 const keluar=()=>{try{localStorage.removeItem(SS)}catch(e){}try{sessionStorage.removeItem("situasi.musik.sesi")}catch(e){}}; // posisi lagu juga dihapus agar akun berikutnya mulai dari awal
-function wajib(role){const s=sesi();
- if(!s||s.role!==role){location.replace(!s?"index.html":s.role==="admin"?"admin.html":"dashboard.html");return null}return s}
+function wajib(role){const s=sesi(),boleh=Array.isArray(role)?role.includes(s&&s.role):s&&s.role===role;
+ if(!s||!boleh){location.replace(!s?"index.html":s.role==="admin"||s.role==="dosen"?"admin.html":"dashboard.html");return null}return s}
 
 /* Pengumpulan tugas milik mahasiswa yang login */
 const kumpul=u=>(baca(KM,{})[u])||{};
