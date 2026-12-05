@@ -1095,6 +1095,8 @@ PRF.muat();
 /* ===== Mulai ===== */
 const splashTunggu=()=>window.SiTUASISplash?SiTUASISplash.menunggu():Promise.resolve(); // animasi masuk menunggu layar pembuka (splash) terangkat
 async function init(){
+ await DB.siap;
+ if(!DB.wajib("mahasiswa"))return;
  $$("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic));sync();
  const u=DATA.user;$("#nm").textContent=u.nama.split(" ")[0];$("#av").textContent=u.nama.split(" ").slice(0,2).map(w=>w[0]).join("");
  document.fonts.ready.then(()=>{pos();gi()});splashTunggu().then(()=>{masukNavbar();masukFooter()});
