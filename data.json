@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-05T18:00:00+07:00",
+  "materi": [
+    {
+      "id": "mtr-001",
+      "judul": "Pengantar Kecerdasan Buatan",
+      "mk": "Kecerdasan Buatan",
+      "ket": "Sejarah, definisi, dan cabang-cabang kecerdasan buatan beserta contoh penerapannya.",
+      "tipe": "pdf",
+      "kb": 1820,
+      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_MATERI_1/view?usp=sharing",
+      "driveId": "CONTOH_FILE_ID_MATERI_1",
+      "tgl": "2026-12-01T08:00",
+      "dibuat": 1796086800000
+    },
+    {
+      "id": "mtr-002",
+      "judul": "Pencarian dan Heuristik",
+      "mk": "Kecerdasan Buatan",
+      "ket": "Pencarian buta vs. terinformasi: BFS, DFS, Greedy, dan A*. Dilengkapi contoh soal.",
+      "tipe": "pptx",
+      "kb": 2450,
+      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_MATERI_2/view?usp=sharing",
+      "driveId": "CONTOH_FILE_ID_MATERI_2",
+      "tgl": "2026-12-03T09:00",
+      "dibuat": 1796263200000
+    },
+    {
+      "id": "mtr-003",
+      "judul": "Struktur Perulangan",
+      "mk": "Algoritma Pemrograman",
+      "ket": "Perulangan for, while, dan do-while, serta kapan memakai masing-masing.",
+      "tipe": "docx",
+      "kb": 560,
+      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_MATERI_3/view?usp=sharing",
+      "driveId": "CONTOH_FILE_ID_MATERI_3",
+      "tgl": "2026-12-04T10:30",
+      "dibuat": 1796355000000
+    }
+  ],
+  "tugas": [
+    {
+      "id": "tgs-001",
+      "judul": "Tugas Kecerdasan Buatan: Algoritma A*",
+      "mk": "Kecerdasan Buatan",
+      "ket": "Implementasikan algoritma pencarian A* pada peta grid 10x10. Lihat detail soal pada lampiran dokumen.",
+      "tipe": "docx",
+      "kb": 640,
+      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_TUGAS_1/view?usp=sharing",
+      "driveId": "CONTOH_FILE_ID_TUGAS_1",
+      "mulai": "2026-12-01T08:00",
+      "deadline": "2026-12-20T23:59",
+      "dibuat": 1796086800000
+    },
+    {
+      "id": "tgs-002",
+      "judul": "Tugas Algoritma Pemrograman: Struktur Perulangan",
+      "mk": "Algoritma Pemrograman",
+      "ket": "Selesaikan 10 soal latihan perulangan (for, while, do-while) pada lampiran. Sertakan flowchart untuk soal nomor 5 dan 8.",
+      "tipe": "pdf",
+      "kb": 420,
+      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_TUGAS_2/view?usp=sharing",
+      "driveId": "CONTOH_FILE_ID_TUGAS_2",
+      "mulai": "2026-12-03T09:00",
+      "deadline": "2026-12-08T23:59",
+      "dibuat": 1796263200000
+    },
+    {
+      "id": "tgs-003",
+      "judul": "Tugas Jaringan Komputer Dasar: Subnetting",
+      "mk": "Jaringan Komputer Dasar",
+      "ket": "Rancang pembagian subnet untuk 4 departemen dengan metode VLSM. Tampilkan tabel alamat jaringan, broadcast, dan rentang host.",
+      "tipe": "pdf",
+      "kb": 380,
+      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_TUGAS_3/view?usp=sharing",
+      "driveId": "CONTOH_FILE_ID_TUGAS_3",
+      "mulai": "2026-11-24T08:00",
+      "deadline": "2026-12-03T23:59",
+      "dibuat": 1795482000000
+    }
+  ]
+}
