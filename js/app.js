@@ -1101,6 +1101,11 @@ async function init(){
  // Perbarui waktu tiap 60 detik: hanya kartu halaman yang tampil, tanpa merender ulang seluruh halaman
  setInterval(()=>{if(!S)return;hit();sapa();PAGES[HAL].kartu.forEach(id=>{if(id=="tabel")drawT("diam");else if(id=="kalender")drawCal("diam");else if(id=="mtabel")drawM("diam");else if(id=="mktabel")drawMK("diam");else draw(id,false)})},TICK_MS)}
 init();
+addEventListener("storage",async e=>{
+ if(e.key!=="situasi.db"&&e.key!=="situasi.admin.sinkron")return;
+ try{S=olah(await getDashboardData());hit();renderAll(false)}
+ catch(err){console.error("Gagal memperbarui data dashboard.",err)}
+});
 
 /* Helper Google Drive: ambil FILE_ID dari tautan berbagi, lalu bentuk tautan preview dan direct download */
 function ekstrakDriveId(url){
