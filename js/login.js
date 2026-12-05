@@ -7,7 +7,7 @@ const REDIRECT_URL = "dashboard.html";
 const DEMO_MODE   = true;       // hapus sebelum produksi (hanya mensimulasikan gagal login)
 /* Logout (index.html#keluar) menghapus sesi; bila sudah login, langsung ke halaman tujuan */
 if(location.hash==="#keluar"){ DB.keluar(); history.replaceState(null,"",location.pathname); }
-else { const ses=DB.sesi(); if(ses) location.replace(ses.role==="admin" ? "admin.html" : "dashboard.html"); }
+else { const ses=DB.sesi(); if(ses) location.replace(ses.role==="admin" || ses.role==="dosen" ? "admin.html" : "dashboard.html"); }
 const MSG = {
   userReq:"Username atau email wajib diisi.",
   passReq:"Password wajib diisi.",
@@ -85,7 +85,7 @@ eye.addEventListener("click",()=>{
 async function authenticate(username,password){
   // Cek ke localStorage lewat js/db.js (password dibandingkan sebagai hash, tidak disimpan sebagai teks asli).
   const r=await DB.masuk(username,password);
-  if(r.ok) return {ok:true, redirect: r.role==="admin" ? "admin.html" : "dashboard.html"};
+  if(r.ok) return {ok:true, redirect: r.role==="admin" || r.role==="dosen" ? "admin.html" : "dashboard.html"};
   return {ok:false};
 }
 let sending=false;
