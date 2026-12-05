@@ -283,9 +283,11 @@ async function masuk(u,p){
    }
    if(!remote||!remote.notFound)return{ok:false};
    const local=muat().akun.find(x=>x.username.toLowerCase()===String(u).trim().toLowerCase());
-   if(!local||local.role!=="admin"||await hash(p,local.salt)!==local.pw)return{ok:false};
-   tulis(SS,{username:local.username,role:local.role,exp:Date.now()+8*JAM});
-   return{ok:true,role:local.role}
+   if(local&&local.role==="admin"&&await hash(p,local.salt)===local.pw){
+    tulis(SS,{username:local.username,role:local.role,exp:Date.now()+8*JAM});
+    return{ok:true,role:local.role}
+   }
+   return{ok:false,message:"Akun belum ditemukan di cloud. Minta admin menyinkronkan akun dari halaman admin."}
   }catch(error){
    if(/Operasi sinkronisasi tidak dikenal|Penyimpanan akun belum disiapkan/i.test(error.message)){
     const local=muat().akun.find(x=>x.username.toLowerCase()===String(u).trim().toLowerCase());
