@@ -278,7 +278,6 @@ async function masuk(u,p){
    if(remote&&remote.account){
     const account=remote.account;
     tulis(SS,{username:account.username,role:account.role,profile:account,cloud:true,exp:Date.now()+8*JAM});
-    kosongkanAkunLokal();
     return{ok:true,role:account.role}
    }
    if(!remote||!remote.notFound)return{ok:false};
