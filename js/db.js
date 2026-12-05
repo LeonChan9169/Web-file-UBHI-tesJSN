@@ -9,6 +9,7 @@ const tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}ca
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const loc=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
 const iso=h=>loc(Date.now()+h*JAM);
+let pengumpulanCloud={};
 
 /* Password disimpan sebagai hash + salt, bukan teks asli */
 function cyrb(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
@@ -249,6 +250,7 @@ async function muatPublik(paksa=false){
   if(publikCache&&!paksa)return publikCache;
   const remote=await panggilGas("getContent",{});
   if(!adaPub(remote))throw new Error("Apps Script mengembalikan format data yang tidak valid.");
+  pengumpulanCloud=remote.pengumpulan&&typeof remote.pengumpulan==="object"?remote.pengumpulan:{};
   publikCache=remote;return publikCache;
  }
  const draf=drafLokal(publikCache);
@@ -286,10 +288,30 @@ function wajib(role){
 }
 
 /* Pengumpulan tugas milik mahasiswa yang login */
-const kumpul=u=>(baca(KM,{})[u])||{};
+const kumpul=u=>{
+ const lokal=baca(KM,{});
+ const gabungan={...(pengumpulanCloud[u]||{}),...(lokal[u]||{})};
+ return gabungan;
+};
 /* Dipakai admin: ganti seluruh catatan pengumpulan satu mahasiswa (objek kosong = hapus catatannya) */
 function setKumpul(u,o){const a=baca(KM,{});if(o&&Object.keys(o).length)a[u]=o;else delete a[u];return tulis(KM,a)}
-function simpanKumpul(id,kirim,riw){const s=sesi();if(!s)return;const a=baca(KM,{});(a[s.username]=a[s.username]||{})[id]={kirim,riw};tulis(KM,a)}
+function simpanKumpul(id,kirim,riw,file=null){
+ const s=sesi();if(!s)return Promise.resolve(false);
+ const a=baca(KM,{});(a[s.username]=a[s.username]||{})[id]={kirim,riw};tulis(KM,a);
+ if(!appsScriptAktif())return Promise.resolve(false);
+ return (async()=>{
+  let cloudKirim=kirim;
+  if(file){
+   const up=await panggilGas("uploadSubmission",{username:s.username,file:{name:file.name,type:file.type,base64:await fileBase64(file)}});
+   cloudKirim={...kirim,driveId:up.id,driveUrl:up.viewUrl||up.url,kb:up.kb||kirim.kb};
+   const lokal=baca(KM,{});(lokal[s.username]=lokal[s.username]||{})[id]={kirim:cloudKirim,riw};tulis(KM,lokal);
+  }
+  await panggilGas("saveSubmission",{username:s.username,taskId:id,submission:{kirim:cloudKirim,riw}});
+  pengumpulanCloud[s.username]=pengumpulanCloud[s.username]||{};
+  pengumpulanCloud[s.username][id]={kirim:cloudKirim,riw};
+  return true;
+ })();
+}
 
 /* Penghubung ke dashboard: isi DATA (format lama dashboard) dari localStorage */
 function terapkan(D,pub){
