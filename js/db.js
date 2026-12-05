@@ -1,6 +1,5 @@
-/* db.js — penyimpanan localStorage yang dipakai bersama oleh index.html (login), dashboard.html, dan admin.html.
-   Catatan: localStorage hanya untuk prototipe/demo. Isinya bisa dibaca dan diubah siapa pun yang memakai browser ini.
-   Untuk produksi, pindahkan ke server (API + sesi + password di-hash di server). */
+/* db.js — adaptor data untuk index.html (login), dashboard.html, dan admin.html.
+   Saat Apps Script aktif, daftar akun dan autentikasi memakai cloud; localStorage hanya menyimpan sesi dan data demo/offline. */
 const DB=(()=>{
 "use strict";
 const K="situasi.db",SS="situasi.sesi",KM="situasi.kumpul",JAM=36e5,pad=n=>String(n).padStart(2,"0");
@@ -139,7 +138,7 @@ async function seed(){
  let d=baca(K,null);
  const akun=async(username,pw,o)=>{const salt=uid();return{id:uid(),username,salt,pw:await hash(pw,salt),...o}};
  if(d&&d.v>=4){
-  if(!d.akun.some(a=>a.username==="dosen")){
+  if(d.akun.length&&!d.akun.some(a=>a.username==="dosen")){
    d.akun.push(await akun("dosen","Dosen 123",{nama:"Dosen Pengampu",nim:"",prodi:"Pendidikan Teknologi Informasi",kelas:"",role:"dosen"}));
    tulis(K,d);
   }
@@ -173,7 +172,7 @@ const siap=seed();
 const muat=()=>baca(K,{akun:[],tugas:[],materi:[]});
 const simpan=d=>tulis(K,d);
 
-/* Sumber data publik (materi + tugas) dari data.json; localStorage tetap dipakai untuk akun, sesi, dan progres tiap mahasiswa */
+/* Sumber publik untuk materi/tugas; sesi dan progres lokal hanya menjadi fallback saat Apps Script tidak aktif. */
 let publikCache=null;
 const adaPub=p=>!!p&&Array.isArray(p.materi)&&Array.isArray(p.tugas);
 const sumber=pub=>adaPub(pub)?pub:(publikCache||muat()); // urutan: argumen pub, cache data.json, lalu fallback localStorage
@@ -266,13 +265,48 @@ async function muatPublik(paksa=false){
 async function reset(){try{Object.keys(localStorage).filter(k=>k.startsWith("situasi.profil.")).forEach(k=>localStorage.removeItem(k));[K,KM,SS].forEach(k=>localStorage.removeItem(k))}catch(e){}await kosongkanBerkas();await seed()}
 
 /* Sesi login */
-function sesi(){const s=baca(SS,null);if(!s||s.exp<Date.now())return null;
- const a=muat().akun.find(x=>x.username===s.username);return a?{username:a.username,role:a.role}:null}
-async function masuk(u,p){await siap;
+function sesi(){
+ const s=baca(SS,null);if(!s||s.exp<Date.now())return null;
+ if(s.cloud&&s.profile)return{...s.profile,username:s.username,role:s.role,cloud:true};
+ const a=muat().akun.find(x=>x.username===s.username);return a?{username:a.username,role:a.role,nama:a.nama,nim:a.nim,prodi:a.prodi,kelas:a.kelas,angkatan:a.angkatan,email:a.email}:null
+}
+async function masuk(u,p){
+ await siap;
+ if(appsScriptAktif()){
+  try{
+   const remote=await panggilGas("loginAccount",{username:u,password:p});
+   if(remote&&remote.account){
+    const account=remote.account;
+    tulis(SS,{username:account.username,role:account.role,profile:account,cloud:true,exp:Date.now()+8*JAM});
+    kosongkanAkunLokal();
+    return{ok:true,role:account.role}
+   }
+   if(!remote||!remote.notFound)return{ok:false};
+   const local=muat().akun.find(x=>x.username.toLowerCase()===String(u).trim().toLowerCase());
+   if(!local||local.role!=="admin"||await hash(p,local.salt)!==local.pw)return{ok:false};
+   tulis(SS,{username:local.username,role:local.role,exp:Date.now()+8*JAM});
+   return{ok:true,role:local.role}
+  }catch(error){
+   if(/Operasi sinkronisasi tidak dikenal|Penyimpanan akun belum disiapkan/i.test(error.message)){
+    const local=muat().akun.find(x=>x.username.toLowerCase()===String(u).trim().toLowerCase());
+    if(local&&local.role==="admin"&&await hash(p,local.salt)===local.pw){
+     tulis(SS,{username:local.username,role:local.role,exp:Date.now()+8*JAM});
+     return{ok:true,role:local.role}
+    }
+   }
+   return{ok:false,message:error.message}
+  }
+ }
  const a=muat().akun.find(x=>x.username.toLowerCase()===String(u).trim().toLowerCase());
  if(!a||await hash(p,a.salt)!==a.pw)return{ok:false};
- tulis(SS,{username:a.username,role:a.role,exp:Date.now()+8*JAM});return{ok:true,role:a.role}}
-const keluar=()=>{try{localStorage.removeItem(SS)}catch(e){}try{sessionStorage.removeItem("situasi.musik.sesi")}catch(e){}}; // posisi lagu juga dihapus agar akun berikutnya mulai dari awal
+ tulis(SS,{username:a.username,role:a.role,exp:Date.now()+8*JAM});return{ok:true,role:a.role}
+}
+function kosongkanAkunLokal(accountList){
+ const current=sesi(),stored=baca(SS,null),profile=accountList&&current?accountList.find(a=>a.username===current.username):current;
+ const d=muat();d.akun=[];tulis(K,d);
+ if(profile&&stored)tulis(SS,{username:profile.username,role:profile.role,profile,cloud:true,exp:stored.exp||Date.now()+8*JAM});
+}
+const keluar=()=>{try{localStorage.removeItem(SS)}catch(e){}try{sessionStorage.removeItem("situasi.musik.sesi")}catch(e){}};
 function wajib(role){
  const s=sesi();
  if(!s){
@@ -312,10 +346,30 @@ function simpanKumpul(id,kirim,riw,file=null){
   return true;
  })();
 }
+async function daftarAkunCloud(token){
+ const result=[];let offset=0;
+ do{
+  const page=await panggilGas("listAccounts",{token,offset,limit:25});
+  if(!page||!Array.isArray(page.accounts))throw new Error("Respons daftar akun cloud tidak valid.");
+  result.push(...page.accounts);
+  if(page.nextOffset===null)break;
+  const next=Number(page.nextOffset);
+  if(!Number.isInteger(next)||next<=offset)throw new Error("Paginasi akun cloud tidak valid.");
+  offset=next;
+ }while(true);
+ return result;
+}
+async function imporAkunCloud(accounts,token){
+ const result=await panggilGas("mergeAccounts",{accounts,token});
+ return{accounts:await daftarAkunCloud(token),added:result.added};
+}
+async function buatAkunCloud(account,password,token){return panggilGas("createAccount",{account,password,token})}
+async function ubahAkunCloud(account,password,token){return panggilGas("updateAccount",{account,password,token})}
+async function hapusAkunCloud(id,token){return panggilGas("deleteAccount",{id,token})}
 
 /* Penghubung ke dashboard: isi DATA (format lama dashboard) dari localStorage */
 function terapkan(D,pub){
- const s=sesi();if(!s)return;const d=muat(),p=sumber(pub),a=d.akun.find(x=>x.username===s.username),n=Date.now(),kum=kumpul(s.username);
+ const s=sesi();if(!s)return;const d=muat(),p=sumber(pub),a=d.akun.find(x=>x.username===s.username)||s,n=Date.now(),kum=kumpul(s.username);
  const mk=[...new Set([...p.tugas,...p.materi].map(x=>x.mk))],ix=x=>mk.indexOf(x);
  const u={username:a.username,nama:a.nama,nim:a.nim,prodi:a.prodi,kelas:a.kelas,angkatan:a.angkatan,email:a.email};
  Object.keys(u).forEach(k=>{if(!u[k])delete u[k]});
@@ -341,4 +395,4 @@ function pasca(o,r,pub){
   m.driveUrl=x&&x.driveUrl||"";m.driveId=x&&x.driveId||"";m.tipe=x&&x.tipe||"pdf"});
  return o}
 
-return{siap,muat,simpan,uid,loc,hash,reset,simpanBerkas,ambilBerkas,hapusBerkas,sesi,masuk,keluar,wajib,kumpul,setKumpul,simpanKumpul,terapkan,pasca,muatPublik,appsScriptAktif,verifikasiAdmin,simpanPublik,unggahPublik}})();
+return{siap,muat,simpan,uid,loc,hash,reset,simpanBerkas,ambilBerkas,hapusBerkas,sesi,masuk,keluar,wajib,kumpul,setKumpul,simpanKumpul,daftarAkunCloud,imporAkunCloud,buatAkunCloud,ubahAkunCloud,hapusAkunCloud,kosongkanAkunLokal,terapkan,pasca,muatPublik,appsScriptAktif,verifikasiAdmin,simpanPublik,unggahPublik}})();
