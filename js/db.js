@@ -170,12 +170,22 @@ let publikCache=null;
 const adaPub=p=>!!p&&Array.isArray(p.materi)&&Array.isArray(p.tugas);
 const sumber=pub=>adaPub(pub)?pub:(publikCache||muat()); // urutan: argumen pub, cache data.json, lalu fallback localStorage
 const tp=t=>String(t||"pdf").toLowerCase().replace(/[^a-z0-9]/g,"")||"pdf"; // tipe berkas aman dipakai sebagai ekstensi
+function drafLokal(pub){
+ let penanda="";
+ try{penanda=localStorage.getItem("situasi.admin.sinkron")||""}catch(e){}
+ const lokal=Date.parse(penanda),publik=Date.parse(pub&&pub.updatedAt);
+ if(penanda!=="draf"&&(!Number.isFinite(lokal)||(Number.isFinite(publik)&&lokal<=publik)))return null;
+ const d=muat();
+ return{materi:d.materi,tugas:d.tugas,updatedAt:penanda};
+}
 async function muatPublik(paksa=false){
+ const draf=drafLokal(publikCache);
+ if(draf)return(publikCache=draf);
  if(publikCache&&!paksa)return publikCache;
  try{
   const res=await fetch('data.json?v='+Date.now(),{cache:'no-store'});
   if(res.ok){const json=await res.json();
-   if(adaPub(json)){publikCache=json;return publikCache}}
+   if(adaPub(json)){const lokal=drafLokal(json);publikCache=lokal||json;return publikCache}}
  }catch(e){} // mis. dibuka lewat file:// tanpa server lokal: jatuh ke data localStorage di bawah
  try{await siap}catch(e){}
  return muat()} // fallback tidak disimpan ke publikCache, supaya pemanggilan berikutnya mencoba data.json lagi
