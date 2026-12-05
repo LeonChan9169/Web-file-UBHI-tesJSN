@@ -5,9 +5,14 @@ const START_STATE = "welcome";  // "welcome" atau "form"
 const RESET_URL   = "#";        // tujuan tautan "Lupa password?"
 const REDIRECT_URL = "dashboard.html";
 const DEMO_MODE   = true;       // hapus sebelum produksi (hanya mensimulasikan gagal login)
-/* Logout (index.html#keluar) menghapus sesi; bila sudah login, langsung ke halaman tujuan */
-if(location.hash==="#keluar"){ DB.keluar(); history.replaceState(null,"",location.pathname); }
-else { const ses=DB.sesi(); if(ses) location.replace(ses.role==="admin" || ses.role==="dosen" ? "admin.html" : "dashboard.html"); }
+/* Logout (index.html#keluar) menghapus sesi; bila sudah login, tunggu seed selesai lalu ke halaman tujuan */
+const cekSesiAwal=async()=>{
+ await DB.siap;
+ if(location.hash==="#keluar"){DB.keluar();history.replaceState(null,"",location.pathname);return}
+ const ses=DB.sesi();
+ if(ses)location.replace(ses.role==="admin"||ses.role==="dosen"?"admin.html":"dashboard.html");
+};
+cekSesiAwal();
 const MSG = {
   userReq:"Username atau email wajib diisi.",
   passReq:"Password wajib diisi.",
