@@ -90,7 +90,7 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
    <div class="row"><div><label for="a-ang">Angkatan</label><input id="a-ang" name="angkatan" placeholder="2023"></div><div><label for="a-mail">Email</label><input id="a-mail" name="email" type="email" placeholder="nama@kampus.example"></div></div>
    <label for="a-role">Peran</label><select id="a-role" name="role"><option value="mahasiswa">Mahasiswa (masuk ke dashboard)</option><option value="dosen">Dosen (memantau pengumpulan)</option><option value="admin">Admin (kelola semua data)</option></select>
    <button class="btn" type="submit">Tambah akun</button></form>
-  <div class="card tw"><h2>Daftar akun</h2><div id="l-akun"></div></div>
+  <div class="card tw"><h2>Daftar akun</h2><p class="hint" id="akun-cloud-hint">Daftar akun tersimpan terpusat di Apps Script setelah kunci sinkronisasi digunakan.</p><button class="btn g s" id="btn-impor-akun" type="button">Impor akun browser ke cloud</button><div id="l-akun"></div></div>
  </section>
 
  <section class="grid" data-p="tugas" hidden>
@@ -211,6 +211,8 @@ const tandaiDraf=()=>{setSk("draf");stJson(TXT_DRAF)};
 const GAS_KEY="situasi.apps-script.key";
 const gasKey=()=>{try{return sessionStorage.getItem(GAS_KEY)||""}catch(e){return ""}};
 const gasStatus=t=>{$("#gas-status").textContent=t};
+let akunCloud=null;
+const akunAktif=d=>DB.appsScriptAktif()?(akunCloud||[]):d.akun;
 let cloudKosong=false;
 if(DB.appsScriptAktif()){
  $("#gas-key").value=gasKey();
@@ -261,9 +263,24 @@ $("#gas-save-key").addEventListener("click",async()=>{
  try{
   await DB.verifikasiAdmin(key);
   sessionStorage.setItem(GAS_KEY,key);
+  akunCloud=await DB.daftarAkunCloud(key);
+  $("#akun-cloud-hint").textContent="Daftar akun dimuat dari penyimpanan cloud.";
+  $("#btn-impor-akun").hidden=false;
+  draw();
   gasStatus("Kunci terverifikasi untuk tab ini. Data akan disinkronkan otomatis.");
   toast("Kunci sinkronisasi terverifikasi.")
  }catch(error){gasStatus(error.message);toast("Kunci sinkronisasi gagal: "+error.message,1)}
+});
+$("#btn-impor-akun").addEventListener("click",async()=>{
+ const key=gasKey();
+ if(!key)return toast("Gunakan kunci sinkronisasi terlebih dahulu.",1);
+ if(!confirm("Gabungkan akun dari browser ini ke daftar cloud? Akun yang sudah ada di cloud tidak akan ditimpa."))return;
+ try{
+  const result=await DB.imporAkunCloud(DB.muat().akun,key);
+  akunCloud=result.accounts;DB.kosongkanAkunLokal(result.accounts);$("#btn-impor-akun").hidden=true;
+  $("#akun-cloud-hint").textContent=`${result.added} akun baru ditambahkan ke cloud. Daftar akun sekarang digunakan bersama semua perangkat.`;
+  draw();toast(`${result.added} akun berhasil disinkronkan.`);
+ }catch(error){toast("Gagal menyinkronkan akun: "+error.message,1)}
 });
 $("#gas-bootstrap").addEventListener("click",async()=>{
  if(!confirm("Salin semua tugas dan materi lokal ke cloud? Data cloud yang ada akan diganti."))return;
@@ -303,13 +320,13 @@ $("#btn-copy-json").addEventListener("click",async()=>{
 function draw(){
  const d=DB.muat();
  ["akun","tugas","materi"].forEach(k=>$("#n-"+k).textContent=d[k].length);
- const mahasiswa=d.akun.filter(a=>a.role==="mahasiswa"||(!a.role||a.role==="peserta"));
- $("#n-pengumpulan").textContent=mahasiswa.length;
+ const akun=akunAktif(d),mahasiswa=akun.filter(a=>a.role==="mahasiswa"||(!a.role||a.role==="peserta"));
+ $("#n-akun").textContent=akun.length;$("#n-pengumpulan").textContent=mahasiswa.length;
  $("#dl-mk").innerHTML=[...new Set([...d.tugas,...d.materi].map(x=>x.mk))].map(x=>`<option value="${esc(x)}">`).join("");
  const tbl=(h,rows)=>rows.length?`<table><thead><tr>${h.map(x=>`<th scope="col">${x}</th>`).join("")}<th scope="col"></th></tr></thead><tbody>${rows.join("")}</tbody></table>`:empty("Belum ada data.");
  const del=(t,id)=>`<td><button class="btn d s" type="button" data-del="${t}" data-id="${esc(id)}">Hapus</button></td>`;
  const aks=a=>`<td class="ak"><button class="btn g s" type="button" data-edit="${esc(a.id)}">Edit</button><button class="btn d s" type="button" data-del="akun" data-id="${esc(a.id)}">Hapus</button></td>`;
- $("#l-akun").innerHTML=tbl(["Username","Nama","NIM / Kelas","Peran","Tugas selesai"],d.akun.map(a=>{const km=DB.kumpul(a.username),mhs=a.role==="mahasiswa"||a.role==="peserta",ok=d.tugas.filter(t=>stNow(km[t.id])!=="belum").length;
+ $("#l-akun").innerHTML=tbl(["Username","Nama","NIM / Kelas","Peran","Tugas selesai"],akun.map(a=>{const km=DB.kumpul(a.username),mhs=a.role==="mahasiswa"||a.role==="peserta",ok=d.tugas.filter(t=>stNow(km[t.id])!=="belum").length;
   return `<tr><td><b>${esc(a.username)}</b></td><td>${esc(a.nama)}<small>${esc(a.email||a.prodi||"")}</small></td><td>${esc(a.nim||"-")}<small>${esc(a.kelas||"")}</small></td><td><span class="tag">${esc(a.role)}</span></td><td>${mhs?`<span class="pg">${ok} / ${d.tugas.length}</span>`:"-"}</td>${aks(a)}</tr>`}));
  $("#l-tugas").innerHTML=tbl(["Tugas","Periode","Keterangan"],d.tugas.map(t=>`<tr><td><b>${esc(t.judul)}</b><small>${esc(t.mk)}</small></td><td>${fmt(t.mulai)}<small>s.d. ${fmt(t.deadline)}</small></td><td>${esc(cut(t.ket))}${brk(t.berkas)}${gd(t)}</td>${del("tugas",t.id)}</tr>`));
  $("#l-materi").innerHTML=tbl(["Materi","Keterangan","Diunggah"],d.materi.map(m=>`<tr><td><b>${esc(m.judul)}</b><small>${esc(m.mk)}</small></td><td>${esc(cut(m.ket))}${brk(m.berkas)}${gd(m)}</td><td>${fmt(m.tgl)}</td>${del("materi",m.id)}</tr>`));
@@ -319,7 +336,7 @@ function draw(){
 function drawPengumpulan(d){
  const q=(($("#q-pengumpulan")&&$("#q-pengumpulan").value)||"").toLowerCase();
  const status=$("#f-status-pengumpulan")?$("#f-status-pengumpulan").value:"";
- const mahasiswa=d.akun.filter(a=>a.role==="mahasiswa"||(!a.role||a.role==="peserta"));
+ const mahasiswa=akunAktif(d).filter(a=>a.role==="mahasiswa"||(!a.role||a.role==="peserta"));
  const rows=[];
  mahasiswa.forEach(a=>{
   const km=DB.kumpul(a.username);
@@ -351,11 +368,17 @@ const val=(f,n)=>f.elements[n].value.trim();
 $("#f-akun").addEventListener("submit",async e=>{e.preventDefault();
  const f=e.target,d=DB.muat(),u=val(f,"username"),p=f.elements.pw.value;
  if(!/^[\w.-]{3,30}$/.test(u))return toast("Username 3–30 karakter: huruf, angka, titik, strip, atau garis bawah.",1);
- if(d.akun.some(a=>a.username.toLowerCase()===u.toLowerCase()))return toast("Username sudah dipakai.",1);
+ if(akunAktif(d).some(a=>a.username.toLowerCase()===u.toLowerCase()))return toast("Username sudah dipakai.",1);
  if(p.length<6)return toast("Password minimal 6 karakter.",1);
- const salt=DB.uid(),role=f.elements.role.value;
- d.akun.push({id:DB.uid(),username:u,salt,pw:await DB.hash(p,salt),nama:val(f,"nama"),nim:val(f,"nim"),
-  prodi:val(f,"prodi")||(role==="admin"?"":"Pendidikan Teknologi Informasi"),kelas:val(f,"kelas"),angkatan:val(f,"angkatan"),email:val(f,"email"),role});
+ const role=f.elements.role.value,account={username:u,nama:val(f,"nama"),nim:val(f,"nim"),
+  prodi:val(f,"prodi")||(role==="admin"?"":"Pendidikan Teknologi Informasi"),kelas:val(f,"kelas"),angkatan:val(f,"angkatan"),email:val(f,"email"),role};
+ if(DB.appsScriptAktif()){
+  if(!gasKey()||!akunCloud)return toast("Gunakan kunci sinkronisasi untuk memuat akun cloud terlebih dahulu.",1);
+  try{const saved=await DB.buatAkunCloud(account,p,gasKey());akunCloud.push(saved);f.reset();draw();toast("Akun "+u+" ditambahkan ke cloud.")}
+  catch(error){toast("Gagal menambahkan akun: "+error.message,1)}
+  return;
+ }
+ const salt=DB.uid();d.akun.push({id:DB.uid(),...account,salt,pw:await DB.hash(p,salt)});
  DB.simpan(d);f.reset();draw();toast("Akun "+u+" ditambahkan.")});
 
 $("#f-tugas").addEventListener("submit",async e=>{e.preventDefault();
@@ -393,7 +416,7 @@ $("#f-materi").addEventListener("submit",async e=>{e.preventDefault();
 /* Edit akun: nama, email, sandi, data diri, dan status pengumpulan tiap tugas */
 const dlg=$("#dlg"),fe=$("#f-edit");let editId=null;
 function bukaEdit(id){
- const d=DB.muat(),a=d.akun.find(x=>x.id===id);if(!a)return;editId=id;
+ const d=DB.muat(),a=akunAktif(d).find(x=>x.id===id);if(!a)return;editId=id;
  $("#e-judul").textContent="Edit akun · "+a.username;
  [["username",a.username],["nama",a.nama],["email",a.email],["nim",a.nim],["kelas",a.kelas],["prodi",a.prodi],["angkatan",a.angkatan]].forEach(([n,v])=>fe.elements[n].value=v||"");
  fe.elements.pw.value="";
@@ -423,8 +446,23 @@ fe.addEventListener("submit",async e=>{e.preventDefault();
  if(!nama)return toast("Nama tidak boleh kosong.",1);
  if(mail&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail))return toast("Format email tidak valid.",1);
  if(pw&&pw.length<6)return toast("Sandi baru minimal 6 karakter.",1);
- const salt=pw?DB.uid():null,h=pw?await DB.hash(pw,salt):null,
-  d=DB.muat(),a=d.akun.find(x=>x.id===editId);if(!a){dlg.close();return toast("Akun tidak ditemukan.",1)}
+ const d=DB.muat(),a=akunAktif(d).find(x=>x.id===editId);if(!a){dlg.close();return toast("Akun tidak ditemukan.",1)}
+ if(DB.appsScriptAktif()){
+  if(!gasKey()||!akunCloud)return toast("Gunakan kunci sinkronisasi untuk memuat akun cloud terlebih dahulu.",1);
+  const changes={id:a.id,nama,email:mail,nim:val(fe,"nim"),kelas:val(fe,"kelas"),prodi:val(fe,"prodi"),angkatan:val(fe,"angkatan")};
+  try{
+   const saved=await DB.ubahAkunCloud(changes,pw,gasKey());
+   akunCloud=akunCloud.map(x=>x.id===saved.id?saved:x);
+   if(a.role==="mahasiswa"||a.role==="peserta"){
+    const km=DB.kumpul(a.username),dipilih={};
+    $("#e-list").querySelectorAll("select").forEach(s=>dipilih[s.dataset.t]=s.value);
+    d.tugas.forEach(t=>{if(dipilih[t.id])setStatus(km,t,dipilih[t.id])});
+    DB.setKumpul(a.username,km)
+   }
+   dlg.close();draw();toast("Akun "+a.username+" diperbarui di cloud"+(pw?" (sandi diganti).":"."));return;
+  }catch(error){toast("Gagal menyimpan akun: "+error.message,1);return}
+ }
+ const salt=pw?DB.uid():null,h=pw?await DB.hash(pw,salt):null;
  Object.assign(a,{nama,email:mail,nim:val(fe,"nim"),kelas:val(fe,"kelas"),prodi:val(fe,"prodi"),angkatan:val(fe,"angkatan")});
  if(pw){a.salt=salt;a.pw=h}
  DB.simpan(d);
@@ -436,11 +474,18 @@ fe.addEventListener("submit",async e=>{e.preventDefault();
 
 /* Hapus */
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b)return;
- const t=b.dataset.del,id=b.dataset.id,d=DB.muat(),x=d[t].find(y=>y.id===id);if(!x)return;
+ const t=b.dataset.del,id=b.dataset.id,d=DB.muat(),x=(t==="akun"?akunAktif(d):d[t]).find(y=>y.id===id);if(!x)return;
  if(t==="akun"){
   if(x.username===ses.username)return toast("Akun yang sedang dipakai tidak bisa dihapus.",1);
-  if(x.role==="admin"&&d.akun.filter(a=>a.role==="admin").length<2)return toast("Minimal harus ada satu akun admin.",1)}
+  const daftarAdmin=DB.appsScriptAktif()?(akunCloud||[]):d.akun;
+  if(x.role==="admin"&&daftarAdmin.filter(a=>a.role==="admin").length<2)return toast("Minimal harus ada satu akun admin.",1)}
  if(!confirm(`Hapus "${x.username||x.judul}"?`))return;
+ if(t==="akun"&&DB.appsScriptAktif()){
+  if(!gasKey()||!akunCloud)return toast("Gunakan kunci sinkronisasi untuk memuat akun cloud terlebih dahulu.",1);
+  try{await DB.hapusAkunCloud(id,gasKey());akunCloud=akunCloud.filter(y=>y.id!==id);draw();toast("Akun "+x.username+" dihapus dari cloud.")}
+  catch(error){toast("Gagal menghapus akun: "+error.message,1)}
+  return;
+ }
  d[t]=d[t].filter(y=>y.id!==id);DB.simpan(d);
  if(x.berkas)DB.hapusBerkas(x.berkas.id).catch(()=>{});
  if(t==="akun")try{localStorage.removeItem("situasi.profil."+x.username)}catch(_){}
@@ -453,7 +498,11 @@ $("#out").addEventListener("click",()=>{DB.keluar();location.replace("index.html
 segarDrive();draw();
 if(DB.appsScriptAktif()){
  setInterval(async()=>{
-  try{await DB.muatPublik(true);draw()}catch(error){console.error("Gagal memperbarui pengumpulan.",error)}
+  try{
+   await DB.muatPublik(true);
+   if(gasKey()&&akunCloud!==null)akunCloud=await DB.daftarAkunCloud(gasKey());
+   draw()
+  }catch(error){console.error("Gagal memperbarui data cloud.",error)}
  },30000);
 }
 })();
