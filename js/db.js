@@ -271,8 +271,19 @@ async function masuk(u,p){await siap;
  if(!a||await hash(p,a.salt)!==a.pw)return{ok:false};
  tulis(SS,{username:a.username,role:a.role,exp:Date.now()+8*JAM});return{ok:true,role:a.role}}
 const keluar=()=>{try{localStorage.removeItem(SS)}catch(e){}try{sessionStorage.removeItem("situasi.musik.sesi")}catch(e){}}; // posisi lagu juga dihapus agar akun berikutnya mulai dari awal
-function wajib(role){const s=sesi(),boleh=Array.isArray(role)?role.includes(s&&s.role):s&&s.role===role;
- if(!s||!boleh){location.replace(!s?"index.html":s.role==="admin"||s.role==="dosen"?"admin.html":"dashboard.html");return null}return s}
+function wajib(role){
+ const s=sesi();
+ if(!s){
+  location.replace("index.html");
+  return null;
+ }
+ const boleh=Array.isArray(role)?role.includes(s.role):s.role===role;
+ if(!boleh){
+  location.replace(s.role==="admin"||s.role==="dosen"?"admin.html":"dashboard.html");
+  return null;
+ }
+ return s;
+}
 
 /* Pengumpulan tugas milik mahasiswa yang login */
 const kumpul=u=>(baca(KM,{})[u])||{};
