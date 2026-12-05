@@ -329,7 +329,9 @@ function drawPengumpulan(d){
    const kirim=k&&k.kirim;
    const hay=[a.nama,a.nim,a.username,t.judul,t.mk,kirim&&kirim.nama].join(" ").toLowerCase();
    if(q&&!hay.includes(q))return;
-   const berkas=kirim?`${esc(kirim.nama||"Berkas tanpa nama")}${kirim.kb?` · ${kirim.kb} KB`:""}`:"-";
+   const namaBerkas=kirim&&kirim.nama?esc(kirim.nama):"Berkas tanpa nama";
+   const tautanBerkas=kirim&&kirim.driveUrl?` <a class="lk" href="${esc(kirim.driveUrl)}" target="_blank" rel="noopener">Buka berkas</a>`:"";
+   const berkas=kirim?`${namaBerkas}${kirim.kb?` · ${kirim.kb} KB`:""}${tautanBerkas}`:"-";
    const waktu=kirim&&kirim.tgl?fmt(kirim.tgl):"-";
    rows.push(`<tr><td><b>${esc(a.nama||a.username)}</b><small>${esc(a.nim||"-")} · ${esc(a.kelas||"-")}</small></td><td><b>${esc(t.judul)}</b><small>${esc(t.mk)} · deadline ${fmt(t.deadline)}</small></td><td><span class="status-badge ${st}">${esc(STL[st])}</span></td><td>${waktu}<small>${berkas}</small></td></tr>`);
   });
@@ -449,6 +451,11 @@ $("#reset").addEventListener("click",async()=>{if(!confirm("Hapus semua data dan
 $("#out").addEventListener("click",()=>{DB.keluar();location.replace("index.html")});
 ["#t-drive","#m-drive"].forEach(i=>$(i).addEventListener("input",segarDrive));
 segarDrive();draw();
+if(DB.appsScriptAktif()){
+ setInterval(async()=>{
+  try{await DB.muatPublik(true);draw()}catch(error){console.error("Gagal memperbarui pengumpulan.",error)}
+ },30000);
+}
 })();
 </script>
 </body>
