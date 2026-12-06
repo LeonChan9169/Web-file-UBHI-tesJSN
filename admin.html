@@ -100,7 +100,7 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
 </header>
 <main>
  <h1>Kelola Data</h1>
- <p class="mu" id="sync-intro">Tugas dan materi akan disinkronkan ke Google Drive agar tampil di perangkat lain setelah Apps Script dikonfigurasi.</p>
+ <p class="mu" id="sync-intro">Mata kuliah, tugas, dan materi akan disinkronkan ke Google Drive agar tampil di perangkat lain setelah Apps Script dikonfigurasi.</p>
  <div class="foot bar"><button class="btn" id="btn-export-json" type="button">Export / Download data.json</button><button class="btn g" id="btn-copy-json" type="button">Copy JSON</button><small class="mu" id="json-status">Siap diekspor ke data.json</small></div>
  <div class="foot bar" id="gas-panel">
   <input id="gas-key" type="password" autocomplete="off" placeholder="Kunci sinkronisasi admin" aria-label="Kunci sinkronisasi admin">
@@ -110,6 +110,7 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
  </div>
  <div class="tabs" role="tablist" aria-label="Jenis data">
   <button class="tab" role="tab" data-tab="akun" aria-selected="true">Akun Mahasiswa<b id="n-akun">0</b></button>
+  <button class="tab" role="tab" data-tab="matakuliah" aria-selected="false">Mata Kuliah<b id="n-matakuliah">0</b></button>
   <button class="tab" role="tab" data-tab="tugas" aria-selected="false">Tugas<b id="n-tugas">0</b></button>
   <button class="tab" role="tab" data-tab="materi" aria-selected="false">Materi<b id="n-materi">0</b></button>
   <button class="tab" role="tab" data-tab="pengumpulan" aria-selected="false">Pengumpulan Mahasiswa<b id="n-pengumpulan">0</b></button>
@@ -128,10 +129,18 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
   <div class="card tw"><h2>Daftar akun</h2><p class="hint" id="akun-cloud-hint">Gunakan kunci sinkronisasi admin untuk memuat daftar akun cloud dan menggabungkan akun lama dari browser ini.</p><div id="l-akun"></div></div>
  </section>
 
+ <section class="grid" data-p="matakuliah" hidden>
+  <form class="card" id="f-matakuliah" autocomplete="off"><h2>Tambah mata kuliah</h2>
+   <label for="mk-nama">Nama mata kuliah</label><input id="mk-nama" name="nama" required maxlength="120" placeholder="mis. Dasar Pemrograman">
+   <button class="btn" type="submit">Tambah mata kuliah</button>
+  </form>
+  <div class="card"><div class="card-h"><h2>Daftar mata kuliah</h2><span class="cnt" id="c-matakuliah"></span></div><div id="l-matakuliah"></div></div>
+ </section>
+
  <section class="grid" data-p="tugas" hidden>
   <form class="card" id="f-tugas" autocomplete="off"><h2>Tambah tugas</h2>
-   <label for="t-judul">Judul tugas</label><input id="t-judul" name="judul" required placeholder="mis. Tugas Kecerdasan Buatan">
-   <label for="t-mk">Mata kuliah</label><input id="t-mk" name="mk" required list="dl-mk" placeholder="mis. Kecerdasan Buatan">
+   <label for="t-judul">Judul tugas</label><input id="t-judul" name="judul" required placeholder="mis. Tugas Dasar Pemrograman">
+   <label for="t-mk">Mata kuliah</label><input id="t-mk" name="mk" required list="dl-mk" placeholder="mis. Dasar Pemrograman">
    <label for="t-ket">Keterangan tugas</label><textarea id="t-ket" name="ket" placeholder="Jelaskan apa yang harus dikerjakan…"></textarea>
    <label for="t-file">Lampiran soal (berkas)</label><input id="t-file" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg,.txt"><span class="hint" id="t-file-hint">Opsional. Tanpa sinkronisasi, berkas hanya tersimpan di browser ini.</span>
    <div class="row one"><div><label for="t-mulai">Tanggal mulai</label><input id="t-mulai" name="mulai" type="datetime-local"></div><div><label for="t-dl">Deadline</label><input id="t-dl" name="deadline" type="datetime-local" required></div></div>
@@ -148,8 +157,8 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
 
  <section class="grid" data-p="materi" hidden>
   <form class="card" id="f-materi" autocomplete="off"><h2>Tambah materi</h2>
-   <label for="m-judul">Judul materi</label><input id="m-judul" name="judul" required placeholder="mis. Pengantar Kecerdasan Buatan">
-   <label for="m-mk">Mata kuliah</label><input id="m-mk" name="mk" required list="dl-mk" placeholder="mis. Kecerdasan Buatan">
+   <label for="m-judul">Judul materi</label><input id="m-judul" name="judul" required placeholder="mis. Algoritma dan Flowchart">
+   <label for="m-mk">Mata kuliah</label><input id="m-mk" name="mk" required list="dl-mk" placeholder="mis. Dasar Pemrograman">
    <label for="m-ket">Keterangan materi</label><textarea id="m-ket" name="ket" placeholder="Ringkasan isi materi…"></textarea>
    <label for="m-file">Berkas materi</label><input id="m-file" name="file" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.png,.jpg,.jpeg,.txt"><span class="hint" id="m-file-hint">Opsional. Tanpa sinkronisasi, berkas hanya tersimpan di browser ini.</span>
    <label for="m-drive">Link Google Drive Materi (PDF / DOCX)</label><input id="m-drive" name="driveUrl" type="url" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing"><span class="hint" id="m-drive-st"></span>
@@ -178,7 +187,7 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
   </section>
 
  <datalist id="dl-mk"></datalist>
- <div class="foot"><button class="btn g s" id="reset" type="button">Reset ke data contoh</button><span class="mu">Reset menghapus semua data yang Anda tambahkan.</span></div>
+ <div class="foot"><button class="btn d s" id="reset" type="button">Ganti isi dengan contoh PTI Jan 2026–Jan 2027</button><span class="mu">Mengganti semua mata kuliah, tugas, dan materi; akun serta riwayat pengumpulan tetap. Contoh generik, bukan kurikulum resmi, tanpa lampiran berkas.</span></div>
 </main>
 <dialog id="dlg" aria-labelledby="e-judul">
  <form id="f-edit" autocomplete="off" novalidate>
@@ -239,7 +248,7 @@ const STL={belum:"Belum dikumpulkan",tepat:"Selesai · tepat waktu",terlambat:"S
 let tt;function toast(t,err){const e=$("#toast");e.textContent=t;e.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className="",2800)}
 $("#who").textContent="Masuk sebagai "+ses.username+(ses.role==="dosen"?" · Dosen":"");
 if(ses.role==="dosen"){
- document.querySelectorAll('.tab[data-tab="akun"],.tab[data-tab="tugas"],.tab[data-tab="materi"],[data-p="akun"],[data-p="tugas"],[data-p="materi"]').forEach(el=>el.hidden=true);
+ document.querySelectorAll('.tab[data-tab="akun"],.tab[data-tab="matakuliah"],.tab[data-tab="tugas"],.tab[data-tab="materi"],[data-p="akun"],[data-p="matakuliah"],[data-p="tugas"],[data-p="materi"]').forEach(el=>el.hidden=true);
  document.querySelectorAll(".foot.bar,main>.foot:not(.bar)").forEach(el=>el.hidden=true);
  document.querySelector("h1").textContent="Pemantauan Pengumpulan";
  $("#sync-intro").textContent="Lihat status tugas dan berkas yang dikumpulkan setiap mahasiswa.";
@@ -261,14 +270,14 @@ const akunAktif=d=>DB.appsScriptAktif()?(akunCloud||[]):d.akun;
 let cloudKosong=false;
 if(DB.appsScriptAktif()){
  $("#gas-key").value=gasKey();
- $("#sync-intro").textContent="Tugas dan materi tersinkron ke Drive. File yang diunggah otomatis dibagikan dengan siapa saja yang memiliki link.";
+ $("#sync-intro").textContent="Mata kuliah, tugas, dan materi tersinkron ke Drive. File yang diunggah otomatis dibagikan dengan siapa saja yang memiliki link.";
  $("#t-file-hint").textContent=$("#m-file-hint").textContent="Opsional. Maks. 5 MB; file otomatis disimpan di Drive dan dapat dibuka siapa saja yang memiliki link.";
  gasStatus("Menghubungkan ke Apps Script…");
  try{
   const pub=await Promise.race([DB.muatPublik(true),new Promise((_,no)=>setTimeout(()=>no(new Error("Apps Script tidak merespons dalam 8 detik.")),8000))]);
   if(!pub||!Array.isArray(pub.materi)||!Array.isArray(pub.tugas))throw new Error("Data dari Apps Script tidak valid.");
-  cloudKosong=!pub.materi.length&&!pub.tugas.length;
-  if(!cloudKosong){const d=DB.muat();d.materi=pub.materi;d.tugas=pub.tugas;DB.simpan(d)}
+  cloudKosong=!(pub.matakuliah||[]).length&&!pub.materi.length&&!pub.tugas.length;
+  if(!cloudKosong){const d=DB.muat();d.matakuliah=Array.isArray(pub.matakuliah)?pub.matakuliah:[];d.materi=pub.materi;d.tugas=pub.tugas;DB.simpan(d)}
   $("#gas-bootstrap").hidden=!cloudKosong;
   gasStatus(pub.recoveryRequired?pub.recoveryMessage:cloudKosong?"Cloud masih kosong. Simpan data lokal ke cloud satu kali.":"Tersambung · data dimuat dari Drive.");
  }catch(error){gasStatus(error.message);toast("Gagal memuat data Apps Script: "+error.message,1)}
@@ -279,7 +288,7 @@ if(DB.appsScriptAktif()){
  const dariJson=!!pub&&!pub.akun&&Array.isArray(pub.materi)&&Array.isArray(pub.tugas)&&(pub.materi.length>0||pub.tugas.length>0);
  const sk=getSk(),tahan=!!sk&&(sk==="draf"||!(Date.parse(pub&&pub.updatedAt)>=Date.parse(sk)));
  if(!dariJson)toast("data.json tidak terbaca. Memakai data tersimpan di browser ini.",1);
- else if(!tahan){const d=DB.muat();d.materi=pub.materi;d.tugas=pub.tugas;DB.simpan(d);setSk("")}
+ else if(!tahan){const d=DB.muat();d.matakuliah=Array.isArray(pub.matakuliah)?pub.matakuliah:[];d.materi=pub.materi;d.tugas=pub.tugas;DB.simpan(d);setSk("")}
  else if(sk!=="draf")stJson("Sudah diekspor, tetapi data.json di hosting belum diperbarui · menampilkan data lokal");
  if(getSk()==="draf")stJson(TXT_DRAF)
 }
@@ -287,7 +296,7 @@ if(DB.appsScriptAktif()){
 async function sinkronkan(d){
  if(!DB.appsScriptAktif()){tandaiDraf();return false}
  const token=gasKey();if(!token)throw new Error("Masukkan kunci sinkronisasi admin terlebih dahulu.");
- const result=await DB.simpanPublik({materi:d.materi,tugas:d.tugas},token);
+ const result=await DB.simpanPublik({matakuliah:daftarMatakuliah(d),materi:d.materi,tugas:d.tugas},token);
  setSk("");stJson("Tersinkron · "+new Date(result.updatedAt).toLocaleString("id-ID"));
  gasStatus("Tersambung · perubahan tersimpan di Drive.");
  $("#gas-bootstrap").hidden=true;cloudKosong=false;
@@ -333,6 +342,7 @@ function buatPayloadJson() {
   return JSON.stringify({
     version: 1,
     updatedAt: new Date().toISOString(),
+    matakuliah: daftarMatakuliah(d),
     materi: d.materi.map(bersihItem),
     tugas: d.tugas.map(bersihItem)
   }, null, 2);
@@ -355,15 +365,16 @@ $("#btn-copy-json").addEventListener("click",async()=>{
 function draw(){
  const d=DB.muat();
  ["akun","tugas","materi"].forEach(k=>$("#n-"+k).textContent=d[k].length);
+ $("#n-matakuliah").textContent=daftarMatakuliah(d).length;
  const akun=akunAktif(d),mahasiswa=akun.filter(a=>a.role==="mahasiswa"||(!a.role||a.role==="peserta"));
  $("#n-akun").textContent=akun.length;$("#n-pengumpulan").textContent=mahasiswa.length;
- $("#dl-mk").innerHTML=[...new Set([...d.tugas,...d.materi].map(x=>x.mk))].map(x=>`<option value="${esc(x)}">`).join("");
+ $("#dl-mk").innerHTML=daftarMatakuliah(d).map(x=>`<option value="${esc(x)}">`).join("");
  const tbl=(h,rows)=>rows.length?`<table><thead><tr>${h.map(x=>`<th scope="col">${x}</th>`).join("")}<th scope="col"></th></tr></thead><tbody>${rows.join("")}</tbody></table>`:empty("Belum ada data.");
  const del=(t,id)=>`<td><button class="btn d s" type="button" data-del="${t}" data-id="${esc(id)}">Hapus</button></td>`;
  const aks=a=>`<td class="ak"><button class="btn g s" type="button" data-edit="${esc(a.id)}">Edit</button><button class="btn d s" type="button" data-del="akun" data-id="${esc(a.id)}">Hapus</button></td>`;
  $("#l-akun").innerHTML=tbl(["Username","Nama","NIM / Kelas","Peran","Tugas selesai"],akun.map(a=>{const km=DB.kumpul(a.username),mhs=a.role==="mahasiswa"||a.role==="peserta",ok=d.tugas.filter(t=>stNow(km[t.id])!=="belum").length;
   return `<tr><td><b>${esc(a.username)}</b></td><td>${esc(a.nama)}<small>${esc(a.email||a.prodi||"")}</small></td><td>${esc(a.nim||"-")}<small>${esc(a.kelas||"")}</small></td><td><span class="tag">${esc(a.role)}</span></td><td>${mhs?`<span class="pg">${ok} / ${d.tugas.length}</span>`:"-"}</td>${aks(a)}</tr>`}));
- drawTugas(d);drawMateri(d);
+ drawMatakuliah(d);drawTugas(d);drawMateri(d);
  drawPengumpulan(d);
 }
 
@@ -372,6 +383,7 @@ const sclSet=(el,html)=>{const y=el.scrollTop;el.innerHTML=html;el.scrollTop=y};
 const urut=(a,b)=>String(a||"").localeCompare(String(b||""),"id",{numeric:true});
 const cocok=(q,arr)=>!q||arr.join(" ").toLowerCase().includes(q);
 function isiOpsi(sel,semua,list){const v=sel.value;sel.innerHTML=`<option value="">${semua}</option>`+list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");sel.value=list.includes(v)?v:""}
+const daftarMatakuliah=d=>[...new Set([...(Array.isArray(d.matakuliah)?d.matakuliah:[]),...d.tugas.map(x=>x.mk),...d.materi.map(x=>x.mk)].map(x=>String(x||"").trim()).filter(Boolean))].sort(urut);
 const daftarMk=l=>[...new Set(l.map(x=>x.mk).filter(Boolean))].sort(urut);
 const bk=b=>b?`<span>Berkas: ${esc(b.nama)} (${ukr(b.kb)})</span>`:"";
 const gdt=x=>x.driveId?`<span class="tag">GDrive · ${esc(String(x.tipe||"pdf").toUpperCase())}</span>`:"<span></span>";
@@ -380,6 +392,12 @@ const STT={aktif:"Aktif",belum:"Belum dimulai",berakhir:"Berakhir"};
 const statusTugas=t=>{const n=Date.now();return new Date(t.mulai).getTime()>n?"belum":new Date(t.deadline).getTime()<n?"berakhir":"aktif"};
 const dlMs=t=>new Date(t.deadline).getTime()||0;
 const urutDeadline=(x,y)=>{const n=Date.now(),ax=dlMs(x)>=n,ay=dlMs(y)>=n;return ax!==ay?(ax?-1:1):(ax?dlMs(x)-dlMs(y):dlMs(y)-dlMs(x))};
+
+function drawMatakuliah(d){
+ const names=daftarMatakuliah(d);
+ $("#c-matakuliah").textContent=names.length+" mata kuliah";
+ $("#l-matakuliah").innerHTML=names.length?`<table><thead><tr><th scope="col">Nama mata kuliah</th><th scope="col"></th></tr></thead><tbody>${names.map(name=>`<tr><td>${esc(name)}</td>${hps("matakuliah",name)}</tr>`).join("")}</tbody></table>`:empty("Belum ada mata kuliah.");
+}
 
 function drawTugas(d){
  isiOpsi($("#mk-tugas"),"Semua mata kuliah",daftarMk(d.tugas));
@@ -472,6 +490,14 @@ $("#f-akun").addEventListener("submit",async e=>{e.preventDefault();
  }
  const salt=DB.uid();d.akun.push({id:DB.uid(),...account,salt,pw:await DB.hash(p,salt)});
  DB.simpan(d);f.reset();draw();toast("Akun "+u+" ditambahkan.")});
+
+$("#f-matakuliah").addEventListener("submit",async e=>{e.preventDefault();
+ if(DB.appsScriptAktif()&&!gasKey())return toast("Masukkan dan gunakan kunci sinkronisasi admin terlebih dahulu.",1);
+ const f=e.target,nama=val(f,"nama"),d=DB.muat();
+ if(!nama||nama.length>120)return toast("Nama mata kuliah harus 1–120 karakter.",1);
+ if(daftarMatakuliah(d).some(x=>x.toLowerCase()===nama.toLowerCase()))return toast("Mata kuliah sudah terdaftar.",1);
+ d.matakuliah=[...daftarMatakuliah(d),nama];
+ DB.simpan(d);f.reset();draw();await sinkronSetelahUbah(d,"Mata kuliah")});
 
 $("#f-tugas").addEventListener("submit",async e=>{e.preventDefault();
  if(DB.appsScriptAktif()&&!gasKey())return toast("Masukkan dan gunakan kunci sinkronisasi admin terlebih dahulu.",1);
@@ -566,25 +592,33 @@ fe.addEventListener("submit",async e=>{e.preventDefault();
 
 /* Hapus */
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b)return;
- const t=b.dataset.del,id=b.dataset.id,d=DB.muat(),x=(t==="akun"?akunAktif(d):d[t]).find(y=>y.id===id);if(!x)return;
+ const t=b.dataset.del,id=b.dataset.id,d=DB.muat(),list=t==="akun"?akunAktif(d):t==="matakuliah"?daftarMatakuliah(d).map(n=>({id:n,nama:n})):d[t],x=list.find(y=>y.id===id);if(!x)return;
  if(t==="akun"){
   if(x.username===ses.username)return toast("Akun yang sedang dipakai tidak bisa dihapus.",1);
   const daftarAdmin=DB.appsScriptAktif()?(akunCloud||[]):d.akun;
   if(x.role==="admin"&&daftarAdmin.filter(a=>a.role==="admin").length<2)return toast("Minimal harus ada satu akun admin.",1)}
- if(!confirm(`Hapus "${x.username||x.judul}"?`))return;
+ if(t==="matakuliah"&&[...d.tugas,...d.materi].some(item=>item.mk===x.nama))return toast("Mata kuliah masih dipakai tugas atau materi. Hapus item terkait terlebih dahulu.",1);
+ if(!confirm(`Hapus "${x.username||x.nama||x.judul}"?`))return;
  if(t==="akun"&&DB.appsScriptAktif()){
   if(!gasKey()||!akunCloud)return toast("Gunakan kunci sinkronisasi untuk memuat akun cloud terlebih dahulu.",1);
   try{await DB.hapusAkunCloud(id,gasKey());akunCloud=akunCloud.filter(y=>y.id!==id);draw();toast("Akun "+x.username+" dihapus dari cloud.")}
   catch(error){toast("Gagal menghapus akun: "+error.message,1)}
   return;
  }
- d[t]=d[t].filter(y=>y.id!==id);DB.simpan(d);
+ if(t==="matakuliah")d.matakuliah=daftarMatakuliah(d).filter(name=>name!==id);
+ else d[t]=d[t].filter(y=>y.id!==id);
+ DB.simpan(d);
  if(x.berkas)DB.hapusBerkas(x.berkas.id).catch(()=>{});
  if(t==="akun")try{localStorage.removeItem("situasi.profil."+x.username)}catch(_){}
- draw();if(t!=="akun")await sinkronSetelahUbah(d,t==="tugas"?"Tugas":"Materi");else toast("Data dihapus.")});
+ draw();if(t!=="akun")await sinkronSetelahUbah(d,t==="tugas"?"Tugas":t==="materi"?"Materi":"Mata kuliah");else toast("Data dihapus.")});
 
-$("#reset").addEventListener("click",async()=>{if(!confirm("Hapus semua data dan kembalikan ke data contoh? Anda akan keluar."))return;
- setSk("");await DB.reset();DB.keluar();location.replace("index.html")});
+$("#reset").addEventListener("click",async()=>{
+ if(DB.appsScriptAktif()&&!gasKey())return toast("Gunakan kunci sinkronisasi admin sebelum mengganti isi cloud.",1);
+ if(!confirm("Ganti SELURUH mata kuliah, tugas, dan materi lokal/cloud dengan contoh PTI Januari 2026–Januari 2027? Akun dan riwayat pengumpulan tidak dihapus."))return;
+ const d=DB.muat(),samples=DB.contohPTI();
+ d.matakuliah=samples.matakuliah;d.materi=samples.materi;d.tugas=samples.tugas;
+ DB.simpan(d);draw();await sinkronSetelahUbah(d,"Contoh PTI")
+});
 $("#out").addEventListener("click",()=>{DB.keluar();location.replace("index.html")});
 ["#t-drive","#m-drive"].forEach(i=>$(i).addEventListener("input",segarDrive));
 segarDrive();draw();
