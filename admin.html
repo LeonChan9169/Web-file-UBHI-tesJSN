@@ -13,6 +13,7 @@
 :root{--bg:#F2F4F8;--card:#fff;--text:#131A26;--muted:#64708A;--border:#E3E8F0;--primary:#2F6197;--on-primary:#fff;--danger:#B42318;--danger-bg:#FDE8E8;--ok:#12703F;--ok-bg:#E3F6EC;--field:#fff}
 [data-theme="dark"]{--bg:#0B1220;--card:#111827;--text:#E8EDF5;--muted:#9AA6BC;--border:#243046;--primary:#6FA3DB;--on-primary:#0B1220;--danger:#FF8A80;--danger-bg:#3A1A1A;--ok:#6EE7A8;--ok-bg:#12301F;--field:#0B1220}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 header{display:flex;align-items:center;gap:12px;padding:12px 24px;background:var(--card);border-bottom:1px solid var(--border)}
 header img{height:32px;border-radius:6px}.brand{font:700 18px Montserrat,system-ui,sans-serif}.sp{flex:1}.mu{color:var(--muted)}
@@ -54,7 +55,41 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
 .et{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}.et b{display:block;font-weight:600;overflow-wrap:anywhere}.et small{display:block;color:var(--muted)}
 .et select{width:100%}.et.chg select{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
 .ak{white-space:nowrap}.ak .btn+.btn{margin-left:6px}.pg{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--border);font-size:12px;font-weight:600;white-space:nowrap}
-.submission-tools{display:flex;gap:10px;align-items:center;margin-bottom:12px}.submission-tools input{max-width:360px}.status-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}.status-badge.tepat{background:var(--ok-bg);color:var(--ok)}.status-badge.terlambat{background:var(--danger-bg);color:var(--danger)}.status-badge.belum{background:var(--bg);color:var(--muted)}
+.status-badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:600}.status-badge.tepat{background:var(--ok-bg);color:var(--ok)}.status-badge.terlambat{background:var(--danger-bg);color:var(--danger)}.status-badge.belum{background:var(--bg);color:var(--muted)}
+/* Toolbar filter + daftar kartu yang bisa di-scroll */
+.card-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.card-h h2{margin:0}.cnt{color:var(--muted);font-size:12px;font-weight:600}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.tools input,.tools select{width:auto;min-width:0;flex:1 1 150px}.tools input[type=search]{flex:1 1 100%}
+.scl{max-height:min(68vh,640px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;padding:2px 6px 2px 0;scrollbar-width:thin}
+.scl.big{max-height:min(74vh,760px)}
+.it{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:var(--bg)}
+.it-h{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}.it-t{min-width:0}.it-t b{display:block;overflow-wrap:anywhere}.it-t small{display:block;color:var(--muted)}
+.it-k{margin:8px 0 0;color:var(--text);overflow-wrap:anywhere}
+.it-m{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;color:var(--muted);font-size:12px}
+.it-f{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:10px}
+.stt{flex:none;display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--card);color:var(--muted)}
+.stt.aktif{background:var(--ok-bg);color:var(--ok);border-color:transparent}.stt.berakhir{background:var(--danger-bg);color:var(--danger);border-color:transparent}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:0 0 12px}
+.chip{border:1px solid var(--border);background:var(--bg);color:var(--text);border-radius:12px;padding:8px 12px;text-align:left;font:inherit;cursor:pointer}
+.chip b{display:block;font:700 20px Montserrat,system-ui,sans-serif;line-height:1.2}.chip span{font-size:12px;color:var(--muted)}
+.chip[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.chip.ok b{color:var(--ok)}.chip.bad b{color:var(--danger)}
+.bar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;color:var(--muted);font-size:12px}.bar2 .sp{flex:1}
+.grp{border:1px solid var(--border);border-radius:12px;background:var(--bg);overflow:hidden}
+.grp>summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(120px,1fr) 18px;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+.g-t b{display:block;overflow-wrap:anywhere}.g-t small{display:block;color:var(--muted)}
+.g-p small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+.pb{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--border)}.pb i{display:block;height:100%}.pb .ok{background:var(--ok)}.pb .bad{background:var(--danger)}
+.chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s;justify-self:end;margin-right:4px}
+.grp[open]>summary .chev{transform:rotate(-135deg)}
+.grp[open]>summary{border-bottom:1px solid var(--border)}
+.g-b{max-height:300px;overflow-y:auto;overscroll-behavior:contain;background:var(--card)}
+.rw{display:grid;grid-template-columns:minmax(0,1.3fr) 170px minmax(0,1fr);gap:12px;align-items:start;padding:9px 14px;border-bottom:1px solid var(--border)}.rw:last-child{border-bottom:0}
+.rw-a b{display:block;font-weight:600;overflow-wrap:anywhere}.rw small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.late{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--danger-bg);color:var(--danger);font-size:11px;font-weight:600}
+.more{align-self:center;margin:4px 0}
+@media(max-width:820px){.grp>summary{grid-template-columns:minmax(0,1fr) 18px}.g-p{grid-column:1/2;grid-row:2}.rw{grid-template-columns:1fr;gap:4px}.scl,.scl.big{max-height:70vh}}
 @media(max-width:820px){.et{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header{padding:12px 16px}main{padding:16px}.row{grid-template-columns:1fr}}
 </style>
 </head>
@@ -103,7 +138,12 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
    <label for="t-drive">Link Google Drive Lampiran Soal (PDF / DOCX)</label><input id="t-drive" name="driveUrl" type="url" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing"><span class="hint" id="t-drive-st"></span>
    <label for="t-tipe">Format Dokumen</label><select id="t-tipe" name="tipe"><option value="pdf">PDF (.pdf)</option><option value="docx">Word (.docx)</option></select>
    <button class="btn" type="submit">Tambah tugas</button></form>
-  <div class="card tw"><h2>Daftar tugas</h2><div id="l-tugas"></div></div>
+  <div class="card"><div class="card-h"><h2>Daftar tugas</h2><span class="cnt" id="c-tugas"></span></div>
+   <div class="tools"><input id="q-tugas" type="search" placeholder="Cari judul, mata kuliah, keterangan" aria-label="Cari tugas">
+    <select id="mk-tugas" aria-label="Filter mata kuliah"><option value="">Semua mata kuliah</option></select>
+    <select id="st-tugas" aria-label="Filter status tugas"><option value="">Semua status</option><option value="aktif">Aktif</option><option value="belum">Belum dimulai</option><option value="berakhir">Berakhir</option></select>
+    <select id="so-tugas" aria-label="Urutkan tugas"><option value="deadline">Deadline terdekat</option><option value="baru">Terbaru dibuat</option><option value="judul">Judul A–Z</option></select></div>
+   <div id="l-tugas" class="scl"></div></div>
  </section>
 
  <section class="grid" data-p="materi" hidden>
@@ -115,21 +155,26 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
    <label for="m-drive">Link Google Drive Materi (PDF / DOCX)</label><input id="m-drive" name="driveUrl" type="url" placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing"><span class="hint" id="m-drive-st"></span>
    <div class="row"><div><label for="m-tipe">Format Dokumen</label><select id="m-tipe" name="tipe"><option value="pdf">PDF (.pdf)</option><option value="docx">Word (.docx)</option></select></div><div><label for="m-kb">Ukuran file (KB)</label><input id="m-kb" name="kb" type="number" min="1" step="1" value="500"></div></div>
    <button class="btn" type="submit">Tambah materi</button></form>
-  <div class="card tw"><h2>Daftar materi</h2><div id="l-materi"></div></div>
+  <div class="card"><div class="card-h"><h2>Daftar materi</h2><span class="cnt" id="c-materi"></span></div>
+   <div class="tools"><input id="q-materi" type="search" placeholder="Cari judul, mata kuliah, keterangan" aria-label="Cari materi">
+    <select id="mk-materi" aria-label="Filter mata kuliah"><option value="">Semua mata kuliah</option></select>
+    <select id="so-materi" aria-label="Urutkan materi"><option value="baru">Terbaru diunggah</option><option value="lama">Terlama</option><option value="judul">Judul A–Z</option></select></div>
+   <div id="l-materi" class="scl"></div></div>
  </section>
 
   <section class="card" data-p="pengumpulan" hidden>
-   <h2>Pemantauan tugas mahasiswa</h2>
-   <div class="submission-tools">
+   <div class="card-h"><h2>Pemantauan tugas mahasiswa</h2></div>
+   <div class="tools">
     <input id="q-pengumpulan" type="search" placeholder="Cari nama, NIM, tugas, atau mata kuliah" aria-label="Cari pengumpulan mahasiswa">
-    <select id="f-status-pengumpulan" aria-label="Filter status">
-     <option value="">Semua status</option>
-     <option value="belum">Belum dikumpulkan</option>
-     <option value="tepat">Tepat waktu</option>
-     <option value="terlambat">Terlambat</option>
-    </select>
+    <select id="v-pengumpulan" aria-label="Tampilan"><option value="tugas">Kelompokkan per tugas</option><option value="mhs">Kelompokkan per mahasiswa</option></select>
+    <select id="mk-pengumpulan" aria-label="Filter mata kuliah"><option value="">Semua mata kuliah</option></select>
+    <select id="kelas-pengumpulan" aria-label="Filter kelas"><option value="">Semua kelas</option></select>
+    <select id="f-status-pengumpulan" aria-label="Filter status"><option value="">Semua status</option><option value="belum">Belum dikumpulkan</option><option value="tepat">Tepat waktu</option><option value="terlambat">Terlambat</option></select>
+    <select id="so-pengumpulan" aria-label="Urutkan"></select>
    </div>
-   <div id="l-pengumpulan" class="tw"></div>
+   <div id="s-pengumpulan" class="sum"></div>
+   <div class="bar2"><span id="i-pengumpulan"></span><span class="sp"></span><button class="btn g s" id="p-buka" type="button">Buka semua</button><button class="btn g s" id="p-tutup" type="button">Tutup semua</button></div>
+   <div id="l-pengumpulan" class="scl big"></div>
   </section>
 
  <datalist id="dl-mk"></datalist>
@@ -318,40 +363,97 @@ function draw(){
  const aks=a=>`<td class="ak"><button class="btn g s" type="button" data-edit="${esc(a.id)}">Edit</button><button class="btn d s" type="button" data-del="akun" data-id="${esc(a.id)}">Hapus</button></td>`;
  $("#l-akun").innerHTML=tbl(["Username","Nama","NIM / Kelas","Peran","Tugas selesai"],akun.map(a=>{const km=DB.kumpul(a.username),mhs=a.role==="mahasiswa"||a.role==="peserta",ok=d.tugas.filter(t=>stNow(km[t.id])!=="belum").length;
   return `<tr><td><b>${esc(a.username)}</b></td><td>${esc(a.nama)}<small>${esc(a.email||a.prodi||"")}</small></td><td>${esc(a.nim||"-")}<small>${esc(a.kelas||"")}</small></td><td><span class="tag">${esc(a.role)}</span></td><td>${mhs?`<span class="pg">${ok} / ${d.tugas.length}</span>`:"-"}</td>${aks(a)}</tr>`}));
- $("#l-tugas").innerHTML=tbl(["Tugas","Periode","Keterangan"],d.tugas.map(t=>`<tr><td><b>${esc(t.judul)}</b><small>${esc(t.mk)}</small></td><td>${fmt(t.mulai)}<small>s.d. ${fmt(t.deadline)}</small></td><td>${esc(cut(t.ket))}${brk(t.berkas)}${gd(t)}</td>${del("tugas",t.id)}</tr>`));
- $("#l-materi").innerHTML=tbl(["Materi","Keterangan","Diunggah"],d.materi.map(m=>`<tr><td><b>${esc(m.judul)}</b><small>${esc(m.mk)}</small></td><td>${esc(cut(m.ket))}${brk(m.berkas)}${gd(m)}</td><td>${fmt(m.tgl)}</td>${del("materi",m.id)}</tr>`));
+ drawTugas(d);drawMateri(d);
  drawPengumpulan(d);
 }
 
+const isMhs=a=>a.role==="mahasiswa"||!a.role||a.role==="peserta";
+const sclSet=(el,html)=>{const y=el.scrollTop;el.innerHTML=html;el.scrollTop=y};
+const urut=(a,b)=>String(a||"").localeCompare(String(b||""),"id",{numeric:true});
+const cocok=(q,arr)=>!q||arr.join(" ").toLowerCase().includes(q);
+function isiOpsi(sel,semua,list){const v=sel.value;sel.innerHTML=`<option value="">${semua}</option>`+list.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");sel.value=list.includes(v)?v:""}
+const daftarMk=l=>[...new Set(l.map(x=>x.mk).filter(Boolean))].sort(urut);
+const bk=b=>b?`<span>Berkas: ${esc(b.nama)} (${ukr(b.kb)})</span>`:"";
+const gdt=x=>x.driveId?`<span class="tag">GDrive · ${esc(String(x.tipe||"pdf").toUpperCase())}</span>`:"<span></span>";
+const hps=(t,id)=>`<button class="btn d s" type="button" data-del="${t}" data-id="${esc(id)}">Hapus</button>`;
+const STT={aktif:"Aktif",belum:"Belum dimulai",berakhir:"Berakhir"};
+const statusTugas=t=>{const n=Date.now();return new Date(t.mulai).getTime()>n?"belum":new Date(t.deadline).getTime()<n?"berakhir":"aktif"};
+const dlMs=t=>new Date(t.deadline).getTime()||0;
+const urutDeadline=(x,y)=>{const n=Date.now(),ax=dlMs(x)>=n,ay=dlMs(y)>=n;return ax!==ay?(ax?-1:1):(ax?dlMs(x)-dlMs(y):dlMs(y)-dlMs(x))};
+
+function drawTugas(d){
+ isiOpsi($("#mk-tugas"),"Semua mata kuliah",daftarMk(d.tugas));
+ const q=$("#q-tugas").value.trim().toLowerCase(),mk=$("#mk-tugas").value,st=$("#st-tugas").value,so=$("#so-tugas").value;
+ const a=d.tugas.filter(t=>(!mk||t.mk===mk)&&(!st||statusTugas(t)===st)&&cocok(q,[t.judul,t.mk,t.ket]));
+ a.sort(so==="judul"?(x,y)=>urut(x.judul,y.judul):so==="baru"?(x,y)=>(y.dibuat||0)-(x.dibuat||0):urutDeadline);
+ $("#c-tugas").textContent=a.length===d.tugas.length?d.tugas.length+" tugas":a.length+" dari "+d.tugas.length+" tugas";
+ sclSet($("#l-tugas"),a.length?a.map(t=>{const s=statusTugas(t);
+  return `<article class="it"><div class="it-h"><div class="it-t"><b>${esc(t.judul)}</b><small>${esc(t.mk)}</small></div><span class="stt ${s}">${STT[s]}</span></div>${t.ket?`<p class="it-k">${esc(cut(t.ket,160))}</p>`:""}<div class="it-m"><span>Mulai ${fmt(t.mulai)}</span><span>Deadline ${fmt(t.deadline)}</span>${bk(t.berkas)}</div><div class="it-f">${gdt(t)}${hps("tugas",t.id)}</div></article>`}).join(""):empty(d.tugas.length?"Tidak ada tugas yang cocok dengan filter.":"Belum ada data."));
+}
+function drawMateri(d){
+ isiOpsi($("#mk-materi"),"Semua mata kuliah",daftarMk(d.materi));
+ const q=$("#q-materi").value.trim().toLowerCase(),mk=$("#mk-materi").value,so=$("#so-materi").value;
+ const tm=m=>new Date(m.tgl).getTime()||m.dibuat||0;
+ const a=d.materi.filter(m=>(!mk||m.mk===mk)&&cocok(q,[m.judul,m.mk,m.ket]));
+ a.sort(so==="judul"?(x,y)=>urut(x.judul,y.judul):so==="lama"?(x,y)=>tm(x)-tm(y):(x,y)=>tm(y)-tm(x));
+ $("#c-materi").textContent=a.length===d.materi.length?d.materi.length+" materi":a.length+" dari "+d.materi.length+" materi";
+ sclSet($("#l-materi"),a.length?a.map(m=>
+  `<article class="it"><div class="it-h"><div class="it-t"><b>${esc(m.judul)}</b><small>${esc(m.mk)}</small></div></div>${m.ket?`<p class="it-k">${esc(cut(m.ket,160))}</p>`:""}<div class="it-m"><span>Diunggah ${fmt(m.tgl)}</span>${bk(m.berkas)}</div><div class="it-f">${gdt(m)}${hps("materi",m.id)}</div></article>`).join(""):empty(d.materi.length?"Tidak ada materi yang cocok dengan filter.":"Belum ada data."));
+}
+
+/* Pemantauan: ringkasan, filter, dan kelompok yang bisa dibuka-tutup */
+const P={limit:20,open:new Set()};
 function drawPengumpulan(d){
- const q=(($("#q-pengumpulan")&&$("#q-pengumpulan").value)||"").toLowerCase();
- const status=$("#f-status-pengumpulan")?$("#f-status-pengumpulan").value:"";
- const mahasiswa=akunAktif(d).filter(a=>a.role==="mahasiswa"||(!a.role||a.role==="peserta"));
- const rows=[];
- mahasiswa.forEach(a=>{
-  const km=DB.kumpul(a.username);
-  d.tugas.forEach(t=>{
-   const k=km[t.id],st=stNow(k);
-   if(status&&st!==status)return;
-   const kirim=k&&k.kirim;
-   const hay=[a.nama,a.nim,a.username,t.judul,t.mk,kirim&&kirim.nama].join(" ").toLowerCase();
-   if(q&&!hay.includes(q))return;
-   const namaBerkas=kirim&&kirim.nama?esc(kirim.nama):"Berkas tanpa nama";
-   const tautanBerkas=kirim&&kirim.driveUrl?` <a class="lk" href="${esc(kirim.driveUrl)}" target="_blank" rel="noopener">Buka berkas</a>`:"";
-   const berkas=kirim?`${namaBerkas}${kirim.kb?` · ${kirim.kb} KB`:""}${tautanBerkas}`:"-";
-   const waktu=kirim&&kirim.tgl?fmt(kirim.tgl):"-";
-   rows.push(`<tr><td><b>${esc(a.nama||a.username)}</b><small>${esc(a.nim||"-")} · ${esc(a.kelas||"-")}</small></td><td><b>${esc(t.judul)}</b><small>${esc(t.mk)} · deadline ${fmt(t.deadline)}</small></td><td><span class="status-badge ${st}">${esc(STL[st])}</span></td><td>${waktu}<small>${berkas}</small></td></tr>`);
-  });
- });
- $("#l-pengumpulan").innerHTML=rows.length?`<table><thead><tr><th>Mahasiswa</th><th>Tugas</th><th>Status</th><th>Pengumpulan</th></tr></thead><tbody>${rows.join("")}</tbody></table>`:empty("Tidak ada pengumpulan yang cocok.");
+ const q=$("#q-pengumpulan").value.trim().toLowerCase(),status=$("#f-status-pengumpulan").value,view=$("#v-pengumpulan").value;
+ const mhsAll=akunAktif(d).filter(isMhs);
+ isiOpsi($("#mk-pengumpulan"),"Semua mata kuliah",daftarMk(d.tugas));
+ isiOpsi($("#kelas-pengumpulan"),"Semua kelas",[...new Set(mhsAll.map(a=>a.kelas||"").filter(Boolean))].sort(urut));
+ const mkF=$("#mk-pengumpulan").value,kF=$("#kelas-pengumpulan").value;
+ const so=$("#so-pengumpulan"),sv=so.value,lab=view==="tugas"?["Deadline terdekat","Judul tugas A–Z"]:["Nama A–Z","NIM"];
+ so.innerHTML=`<option value="">${lab[0]}</option><option value="belum">Paling banyak belum dikumpulkan</option><option value="az">${lab[1]}</option>`;so.value=sv;
+ const rec=[];
+ mhsAll.forEach(a=>{if(kF&&(a.kelas||"")!==kF)return;const km=DB.kumpul(a.username);
+  d.tugas.forEach(t=>{if(mkF&&t.mk!==mkF)return;const k=km[t.id],kirim=k&&k.kirim;
+   if(!cocok(q,[a.nama,a.nim,a.username,t.judul,t.mk,kirim&&kirim.nama]))return;
+   rec.push({a,t,kirim,st:stNow(k)})})});
+ const hit={belum:0,tepat:0,terlambat:0};rec.forEach(r=>hit[r.st]++);
+ const chip=(v,n,l,c)=>`<button type="button" class="chip ${c}" data-st="${v}" aria-pressed="${status===v}"><b>${n}</b><span>${l}</span></button>`;
+ $("#s-pengumpulan").innerHTML=chip("",rec.length,"Semua entri","")+chip("belum",hit.belum,"Belum dikumpulkan","")+chip("tepat",hit.tepat,"Tepat waktu","ok")+chip("terlambat",hit.terlambat,"Terlambat","bad");
+ const vis=status?rec.filter(r=>r.st===status):rec;
+ const G=new Map();
+ rec.forEach(r=>{const id=view==="tugas"?r.t.id:r.a.id;let g=G.get(id);if(!g){g={id,a:r.a,t:r.t,c:{belum:0,tepat:0,terlambat:0},rows:[]};G.set(id,g)}g.c[r.st]++});
+ vis.forEach(r=>G.get(view==="tugas"?r.t.id:r.a.id).rows.push(r));
+ let gs=[...G.values()].filter(g=>g.rows.length);
+ const nama=g=>view==="tugas"?g.t.judul:(g.a.nama||g.a.username);
+ gs.sort(so.value==="belum"?(x,y)=>y.c.belum-x.c.belum||urut(nama(x),nama(y)):so.value==="az"?(x,y)=>urut(view==="tugas"?x.t.judul:x.a.nim,view==="tugas"?y.t.judul:y.a.nim):view==="tugas"?(x,y)=>urutDeadline(x.t,y.t):(x,y)=>urut(nama(x),nama(y)));
+ const total=gs.length,tampil=gs.slice(0,P.limit),n=Date.now();
+ const auto=(q||status)&&total<=3;
+ const row=r=>{const k=r.kirim,tautan=k&&k.driveUrl?` <a class="lk" href="${esc(k.driveUrl)}" target="_blank" rel="noopener">Buka berkas</a>`:"";
+  const berkas=k?`${k.nama?esc(k.nama):"Berkas tanpa nama"}${k.kb?` · ${k.kb} KB`:""}${tautan}`:"";
+  const kiri=view==="tugas"?`<b>${esc(r.a.nama||r.a.username)}</b><small>${esc(r.a.nim||"-")} · ${esc(r.a.kelas||"-")}</small>`:`<b>${esc(r.t.judul)}</b><small>${esc(r.t.mk)} · deadline ${fmt(r.t.deadline)}</small>`;
+  return `<div class="rw"><div class="rw-a">${kiri}</div><div><span class="status-badge ${r.st}">${esc(STL[r.st])}</span></div><div>${k&&k.tgl?fmt(k.tgl):"-"}${berkas?`<small>${berkas}</small>`:""}</div></div>`};
+ const grp=g=>{const tt=g.c.belum+g.c.tepat+g.c.terlambat,sel=g.c.tepat+g.c.terlambat,pc=v=>tt?(v/tt*100).toFixed(1):0,key=view+":"+g.id,
+  judul=view==="tugas"?`<b>${esc(g.t.judul)}</b><small>${esc(g.t.mk)} · deadline ${fmt(g.t.deadline)}${g.c.belum&&dlMs(g.t)<n?'<span class="late">Deadline lewat</span>':""}</small>`:`<b>${esc(g.a.nama||g.a.username)}</b><small>${esc(g.a.nim||"-")} · ${esc(g.a.kelas||"-")}</small>`;
+  return `<details class="grp" data-key="${esc(key)}"${P.open.has(key)||auto?" open":""}><summary><div class="g-t">${judul}</div><div class="g-p"><div class="pb" title="${g.c.tepat} tepat · ${g.c.terlambat} terlambat · ${g.c.belum} belum"><i class="ok" style="width:${pc(g.c.tepat)}%"></i><i class="bad" style="width:${pc(g.c.terlambat)}%"></i></div><small>${sel}/${tt} terkumpul${g.c.belum?` · ${g.c.belum} belum`:""}${g.c.terlambat?` · ${g.c.terlambat} terlambat`:""}</small></div><span class="chev" aria-hidden="true"></span></summary><div class="g-b">${g.rows.map(row).join("")}</div></details>`};
+ const sisa=total-tampil.length;
+ $("#i-pengumpulan").textContent=total?`Menampilkan ${tampil.length} dari ${total} ${view==="tugas"?"tugas":"mahasiswa"} · ${vis.length} entri`:"";
+ sclSet($("#l-pengumpulan"),total?tampil.map(grp).join("")+(sisa?`<button class="btn g s more" type="button" id="p-more">Tampilkan ${Math.min(20,sisa)} lagi (${sisa} tersisa)</button>`:""):empty(mhsAll.length&&d.tugas.length?"Tidak ada pengumpulan yang cocok dengan filter.":"Belum ada mahasiswa atau tugas."));
+ P.keys=tampil.map(g=>view+":"+g.id);
 }
 
 /* Tab */
 document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
  document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-selected",String(x===b)));
  document.querySelectorAll("[data-p]").forEach(p=>p.hidden=p.dataset.p!==b.dataset.tab)}));
-$("#q-pengumpulan").addEventListener("input",()=>drawPengumpulan(DB.muat()));
-$("#f-status-pengumpulan").addEventListener("change",()=>drawPengumpulan(DB.muat()));
+const tiap=(ids,fn)=>ids.forEach(i=>{const e=$("#"+i);e.addEventListener(e.type==="search"?"input":"change",fn)});
+tiap(["q-tugas","mk-tugas","st-tugas","so-tugas"],()=>drawTugas(DB.muat()));
+tiap(["q-materi","mk-materi","so-materi"],()=>drawMateri(DB.muat()));
+tiap(["q-pengumpulan","v-pengumpulan","mk-pengumpulan","kelas-pengumpulan","f-status-pengumpulan","so-pengumpulan"],()=>{P.limit=20;$("#l-pengumpulan").scrollTop=0;drawPengumpulan(DB.muat())});
+$("#s-pengumpulan").addEventListener("click",e=>{const b=e.target.closest("[data-st]");if(!b)return;const sel=$("#f-status-pengumpulan");sel.value=sel.value===b.dataset.st?"":b.dataset.st;P.limit=20;drawPengumpulan(DB.muat())});
+$("#l-pengumpulan").addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.key;if(k)e.target.open?P.open.add(k):P.open.delete(k)},true);
+$("#l-pengumpulan").addEventListener("click",e=>{if(e.target.closest("#p-more")){P.limit+=20;drawPengumpulan(DB.muat())}});
+$("#p-buka").addEventListener("click",()=>{(P.keys||[]).forEach(k=>P.open.add(k));drawPengumpulan(DB.muat())});
+$("#p-tutup").addEventListener("click",()=>{P.open.clear();drawPengumpulan(DB.muat())});
 
 const val=(f,n)=>f.elements[n].value.trim();
 
