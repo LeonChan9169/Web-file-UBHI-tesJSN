@@ -267,7 +267,7 @@ async function reset(){try{Object.keys(localStorage).filter(k=>k.startsWith("sit
 /* Sesi login */
 function sesi(){
  const s=baca(SS,null);if(!s||s.exp<Date.now())return null;
- if(s.cloud&&s.profile)return{...s.profile,username:s.username,role:s.role,cloud:true};
+ if(s.cloud&&s.profile)return{...s.profile,username:s.username,role:s.role,cloud:true,profileToken:s.profileToken||""};
  const a=muat().akun.find(x=>x.username===s.username);return a?{username:a.username,role:a.role,nama:a.nama,nim:a.nim,prodi:a.prodi,kelas:a.kelas,angkatan:a.angkatan,email:a.email}:null
 }
 async function masuk(u,p){
@@ -277,7 +277,7 @@ async function masuk(u,p){
    const remote=await panggilGas("loginAccount",{username:u,password:p});
    if(remote&&remote.account){
     const account=remote.account;
-    tulis(SS,{username:account.username,role:account.role,profile:account,cloud:true,exp:Date.now()+8*JAM});
+     tulis(SS,{username:account.username,role:account.role,profile:account,profileToken:remote.profileToken||"",cloud:true,exp:Date.now()+8*JAM});
     return{ok:true,role:account.role}
    }
    if(!remote||!remote.notFound)return{ok:false};
@@ -305,7 +305,7 @@ async function masuk(u,p){
 function kosongkanAkunLokal(accountList){
  const current=sesi(),stored=baca(SS,null),profile=accountList&&current?accountList.find(a=>a.username===current.username):current;
  const d=muat();d.akun=[];tulis(K,d);
- if(profile&&stored)tulis(SS,{username:profile.username,role:profile.role,profile,cloud:true,exp:stored.exp||Date.now()+8*JAM});
+ if(profile&&stored)tulis(SS,{username:profile.username,role:profile.role,profile,profileToken:stored.profileToken||"",cloud:true,exp:stored.exp||Date.now()+8*JAM});
 }
 const keluar=()=>{try{localStorage.removeItem(SS)}catch(e){}try{sessionStorage.removeItem("situasi.musik.sesi")}catch(e){}};
 function wajib(role){
@@ -367,6 +367,16 @@ async function imporAkunCloud(accounts,token){
 async function buatAkunCloud(account,password,token){return panggilGas("createAccount",{account,password,token})}
 async function ubahAkunCloud(account,password,token){return panggilGas("updateAccount",{account,password,token})}
 async function hapusAkunCloud(id,token){return panggilGas("deleteAccount",{id,token})}
+async function muatProfilCloud(){
+ const s=sesi();
+ if(!s||!s.profileToken)throw new Error("Sesi login lama belum mendukung sinkronisasi profil. Keluar lalu login kembali.");
+ return panggilGas("getProfile",{profileToken:s.profileToken});
+}
+async function simpanProfilCloud(profile){
+ const s=sesi();
+ if(!s||!s.profileToken)throw new Error("Sesi login lama belum mendukung sinkronisasi profil. Keluar lalu login kembali.");
+ return panggilGas("saveProfile",{profileToken:s.profileToken,profile});
+}
 
 /* Penghubung ke dashboard: isi DATA (format lama dashboard) dari localStorage */
 function terapkan(D,pub){
@@ -396,4 +406,4 @@ function pasca(o,r,pub){
   m.driveUrl=x&&x.driveUrl||"";m.driveId=x&&x.driveId||"";m.tipe=x&&x.tipe||"pdf"});
  return o}
 
-return{siap,muat,simpan,uid,loc,hash,reset,simpanBerkas,ambilBerkas,hapusBerkas,sesi,masuk,keluar,wajib,kumpul,setKumpul,simpanKumpul,daftarAkunCloud,imporAkunCloud,buatAkunCloud,ubahAkunCloud,hapusAkunCloud,kosongkanAkunLokal,terapkan,pasca,muatPublik,appsScriptAktif,verifikasiAdmin,simpanPublik,unggahPublik}})();
+return{siap,muat,simpan,uid,loc,hash,reset,simpanBerkas,ambilBerkas,hapusBerkas,sesi,masuk,keluar,wajib,kumpul,setKumpul,simpanKumpul,daftarAkunCloud,imporAkunCloud,buatAkunCloud,ubahAkunCloud,hapusAkunCloud,kosongkanAkunLokal,terapkan,pasca,muatPublik,appsScriptAktif,verifikasiAdmin,simpanPublik,unggahPublik,muatProfilCloud,simpanProfilCloud}})();
