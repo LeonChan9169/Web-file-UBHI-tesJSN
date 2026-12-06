@@ -1,83 +1,42 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-05T18:00:00+07:00",
+  "updatedAt": "2026-12-06T00:00:00+07:00",
+  "matakuliah": [
+    "Pengantar Pendidikan",
+    "Dasar Pemrograman",
+    "Sistem Komputer",
+    "Matematika Diskrit",
+    "Media dan Teknologi Pembelajaran",
+    "Jaringan Komputer Dasar"
+  ],
   "materi": [
-    {
-      "id": "mtr-001",
-      "judul": "Pengantar Kecerdasan Buatan",
-      "mk": "Kecerdasan Buatan",
-      "ket": "Sejarah, definisi, dan cabang-cabang kecerdasan buatan beserta contoh penerapannya.",
-      "tipe": "pdf",
-      "kb": 1820,
-      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_MATERI_1/view?usp=sharing",
-      "driveId": "CONTOH_FILE_ID_MATERI_1",
-      "tgl": "2026-12-01T08:00",
-      "dibuat": 1796086800000
-    },
-    {
-      "id": "mtr-002",
-      "judul": "Pencarian dan Heuristik",
-      "mk": "Kecerdasan Buatan",
-      "ket": "Pencarian buta vs. terinformasi: BFS, DFS, Greedy, dan A*. Dilengkapi contoh soal.",
-      "tipe": "pptx",
-      "kb": 2450,
-      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_MATERI_2/view?usp=sharing",
-      "driveId": "CONTOH_FILE_ID_MATERI_2",
-      "tgl": "2026-12-03T09:00",
-      "dibuat": 1796263200000
-    },
-    {
-      "id": "mtr-003",
-      "judul": "Struktur Perulangan",
-      "mk": "Algoritma Pemrograman",
-      "ket": "Perulangan for, while, dan do-while, serta kapan memakai masing-masing.",
-      "tipe": "docx",
-      "kb": 560,
-      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_MATERI_3/view?usp=sharing",
-      "driveId": "CONTOH_FILE_ID_MATERI_3",
-      "tgl": "2026-12-04T10:30",
-      "dibuat": 1796355000000
-    }
+    {"id":"pti-m-2026-01","judul":"Teknologi Informasi dalam Pendidikan","mk":"Pengantar Pendidikan","ket":"Identifikasi kebutuhan TIK di lingkungan sekolah.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-01-05T08:00"},
+    {"id":"pti-m-2026-02","judul":"Algoritma dan Flowchart","mk":"Dasar Pemrograman","ket":"Menyusun algoritma dengan urutan, percabangan, dan perulangan.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-02-05T08:00"},
+    {"id":"pti-m-2026-03","judul":"Representasi Data Digital","mk":"Sistem Komputer","ket":"Bilangan biner, satuan data, dan representasi karakter.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-03-05T08:00"},
+    {"id":"pti-m-2026-04","judul":"Logika Proposisional","mk":"Matematika Diskrit","ket":"Operator logika dan tabel kebenaran.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-04-05T08:00"},
+    {"id":"pti-m-2026-05","judul":"Prinsip Desain Media","mk":"Media dan Teknologi Pembelajaran","ket":"Tujuan belajar, karakteristik pengguna, dan pemilihan media.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-05-05T08:00"},
+    {"id":"pti-m-2026-06","judul":"Model OSI dan Topologi","mk":"Jaringan Komputer Dasar","ket":"Lapisan OSI serta topologi jaringan lokal.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-06-05T08:00"},
+    {"id":"pti-m-2026-07","judul":"Variabel dan Struktur Kendali","mk":"Dasar Pemrograman","ket":"Tipe data, input-output, percabangan, dan perulangan.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-07-05T08:00"},
+    {"id":"pti-m-2026-08","judul":"Perangkat Keras dan Sistem Operasi","mk":"Sistem Komputer","ket":"Fungsi komponen komputer dan pengelolaan sumber daya.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-08-05T08:00"},
+    {"id":"pti-m-2026-09","judul":"Himpunan, Relasi, dan Graf","mk":"Matematika Diskrit","ket":"Operasi himpunan, relasi, serta representasi graf.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-09-05T08:00"},
+    {"id":"pti-m-2026-10","judul":"Storyboard Media Interaktif","mk":"Media dan Teknologi Pembelajaran","ket":"Alur interaksi, navigasi, dan umpan balik belajar.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-10-05T08:00"},
+    {"id":"pti-m-2026-11","judul":"IP Address dan Layanan Jaringan","mk":"Jaringan Komputer Dasar","ket":"IPv4, subnetting dasar, DNS, dan DHCP.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-11-05T08:00"},
+    {"id":"pti-m-2026-12","judul":"Evaluasi Pembelajaran Berbantuan TIK","mk":"Pengantar Pendidikan","ket":"Indikator, instrumen, dan umpan balik pembelajaran digital.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2026-12-05T08:00"},
+    {"id":"pti-m-2027-01","judul":"Proyek Integratif PTI","mk":"Dasar Pemrograman","ket":"Perancangan aplikasi sederhana untuk mendukung pembelajaran.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","tgl":"2027-01-05T08:00"}
   ],
   "tugas": [
-    {
-      "id": "tgs-001",
-      "judul": "Tugas Kecerdasan Buatan: Algoritma A*",
-      "mk": "Kecerdasan Buatan",
-      "ket": "Implementasikan algoritma pencarian A* pada peta grid 10x10. Lihat detail soal pada lampiran dokumen.",
-      "tipe": "docx",
-      "kb": 640,
-      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_TUGAS_1/view?usp=sharing",
-      "driveId": "CONTOH_FILE_ID_TUGAS_1",
-      "mulai": "2026-12-01T08:00",
-      "deadline": "2026-12-20T23:59",
-      "dibuat": 1796086800000
-    },
-    {
-      "id": "tgs-002",
-      "judul": "Tugas Algoritma Pemrograman: Struktur Perulangan",
-      "mk": "Algoritma Pemrograman",
-      "ket": "Selesaikan 10 soal latihan perulangan (for, while, do-while) pada lampiran. Sertakan flowchart untuk soal nomor 5 dan 8.",
-      "tipe": "pdf",
-      "kb": 420,
-      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_TUGAS_2/view?usp=sharing",
-      "driveId": "CONTOH_FILE_ID_TUGAS_2",
-      "mulai": "2026-12-03T09:00",
-      "deadline": "2026-12-08T23:59",
-      "dibuat": 1796263200000
-    },
-    {
-      "id": "tgs-003",
-      "judul": "Tugas Jaringan Komputer Dasar: Subnetting",
-      "mk": "Jaringan Komputer Dasar",
-      "ket": "Rancang pembagian subnet untuk 4 departemen dengan metode VLSM. Tampilkan tabel alamat jaringan, broadcast, dan rentang host.",
-      "tipe": "pdf",
-      "kb": 380,
-      "driveUrl": "https://drive.google.com/file/d/CONTOH_FILE_ID_TUGAS_3/view?usp=sharing",
-      "driveId": "CONTOH_FILE_ID_TUGAS_3",
-      "mulai": "2026-11-24T08:00",
-      "deadline": "2026-12-03T23:59",
-      "dibuat": 1795482000000
-    }
+    {"id":"pti-t-2026-01","judul":"Tugas 1: Teknologi Informasi dalam Pendidikan","mk":"Pengantar Pendidikan","ket":"Observasi satu kegiatan belajar dan usulkan pemanfaatan TIK yang sesuai.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-01-12T08:00","deadline":"2026-01-25T23:59"},
+    {"id":"pti-t-2026-02","judul":"Tugas 2: Algoritma dan Flowchart","mk":"Dasar Pemrograman","ket":"Buat flowchart program sederhana untuk menghitung nilai akhir mahasiswa.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-02-12T08:00","deadline":"2026-02-25T23:59"},
+    {"id":"pti-t-2026-03","judul":"Tugas 3: Representasi Data Digital","mk":"Sistem Komputer","ket":"Konversikan data bilangan dan jelaskan representasi teks dalam komputer.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-03-12T08:00","deadline":"2026-03-25T23:59"},
+    {"id":"pti-t-2026-04","judul":"Tugas 4: Logika Proposisional","mk":"Matematika Diskrit","ket":"Susun tabel kebenaran untuk pernyataan majemuk dan jelaskan hasilnya.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-04-12T08:00","deadline":"2026-04-25T23:59"},
+    {"id":"pti-t-2026-05","judul":"Tugas 5: Prinsip Desain Media","mk":"Media dan Teknologi Pembelajaran","ket":"Rancang konsep media digital untuk satu tujuan pembelajaran PTI.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-05-12T08:00","deadline":"2026-05-25T23:59"},
+    {"id":"pti-t-2026-06","judul":"Tugas 6: Model OSI dan Topologi","mk":"Jaringan Komputer Dasar","ket":"Buat diagram jaringan laboratorium komputer dan petakan perangkatnya ke model OSI.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-06-12T08:00","deadline":"2026-06-25T23:59"},
+    {"id":"pti-t-2026-07","judul":"Tugas 7: Variabel dan Struktur Kendali","mk":"Dasar Pemrograman","ket":"Buat program pencatat nilai dengan validasi dan perhitungan predikat.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-07-12T08:00","deadline":"2026-07-25T23:59"},
+    {"id":"pti-t-2026-08","judul":"Tugas 8: Perangkat Keras dan Sistem Operasi","mk":"Sistem Komputer","ket":"Susun spesifikasi komputer laboratorium dan jelaskan alasan pemilihan komponennya.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-08-12T08:00","deadline":"2026-08-25T23:59"},
+    {"id":"pti-t-2026-09","judul":"Tugas 9: Himpunan, Relasi, dan Graf","mk":"Matematika Diskrit","ket":"Modelkan relasi prasyarat mata kuliah sebagai graf dan analisis jalurnya.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-09-12T08:00","deadline":"2026-09-25T23:59"},
+    {"id":"pti-t-2026-10","judul":"Tugas 10: Storyboard Media Interaktif","mk":"Media dan Teknologi Pembelajaran","ket":"Buat storyboard media interaktif minimal lima layar beserta tujuan tiap layar.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-10-12T08:00","deadline":"2026-10-25T23:59"},
+    {"id":"pti-t-2026-11","judul":"Tugas 11: IP Address dan Layanan Jaringan","mk":"Jaringan Komputer Dasar","ket":"Rancang pembagian alamat IP untuk dua ruang laboratorium dan uji skenario koneksi.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-11-12T08:00","deadline":"2026-11-25T23:59"},
+    {"id":"pti-t-2026-12","judul":"Tugas 12: Evaluasi Pembelajaran Berbantuan TIK","mk":"Pengantar Pendidikan","ket":"Buat rubrik evaluasi sederhana untuk satu aktivitas belajar berbantuan TIK.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-12-12T08:00","deadline":"2026-12-25T23:59"},
+    {"id":"pti-t-2027-01","judul":"Tugas 13: Proyek Integratif PTI","mk":"Dasar Pemrograman","ket":"Bangun prototipe aplikasi pembelajaran sederhana dan dokumentasikan pengujian pengguna.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2027-01-12T08:00","deadline":"2027-01-25T23:59"}
   ]
 }
