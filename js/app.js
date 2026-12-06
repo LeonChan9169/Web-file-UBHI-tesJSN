@@ -961,15 +961,25 @@ let PF=gabung(null);
 const kunciProfil=()=>{const s=typeof DB!=="undefined"?DB.sesi():null;return s&&s.username?PROFIL_AWAL+s.username:null};
 try{localStorage.removeItem(PROFIL_AWAL+"undefined")}catch(e){} // buang profil bersama hasil bug lama agar tidak menumpuk
 
-/* Penyimpanan. Hanya data milik pengguna yang login yang dimuat/disimpan; NIM dan email tidak ikut disimpan di sini. */
+/* Profil cloud diambil berdasarkan sesi akun; localStorage dipakai untuk migrasi awal dan mode offline. */
 async function loadProfil(){
- // TODO API: GET /api/profil (server menentukan pemilik dari sesi, bukan dari parameter)
- try{const k=kunciProfil();return gabung(k?JSON.parse(localStorage.getItem(k)):null)}catch(e){return gabung(null)}}
+ const k=kunciProfil();let lokal=null;
+ try{lokal=k?JSON.parse(localStorage.getItem(k)):null}catch(e){lokal=null}
+ const sesi=DB.sesi();
+ if(DB.appsScriptAktif()&&sesi&&sesi.profileToken){
+  const cloud=await DB.muatProfilCloud();
+  if(cloud.exists)return gabung(cloud.profile);
+  if(lokal){const migrasi=gabung(lokal);await DB.simpanProfilCloud(migrasi);return migrasi}
+ }
+ return gabung(lokal)}
 async function saveProfil(data){
- // TODO API: PUT /api/profil (bio, cover, pengingat); unggah foto: POST /api/profil/foto (multipart)
- // WAJIB di server: validasi ulang tipe dan ukuran gambar, bersihkan metadata (EXIF). Pengecekan di klien hanya kenyamanan.
- // Produksi: foto TIDAK disimpan sebagai base64 di localStorage (simpan berkas/URL). Demo: foto dikecilkan ke 256x256 px dulu.
- try{const k=kunciProfil();if(!k)return false;localStorage.setItem(k,JSON.stringify(data));return true}catch(e){return false}}
+ const k=kunciProfil();if(!k)return false;
+ if(DB.appsScriptAktif()){
+  await DB.simpanProfilCloud(data);
+  try{localStorage.setItem(k,JSON.stringify(data))}catch(e){}
+  return true
+ }
+ try{localStorage.setItem(k,JSON.stringify(data));return true}catch(e){return false}}
 
 const PRF=(()=>{
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),klonP=o=>JSON.parse(JSON.stringify(o));
@@ -1059,7 +1069,8 @@ const PRF=(()=>{
  const zoom=z=>{const o=lay(),fx=(FOTO_PX/2-cz.x)/o.w,fy=(FOTO_PX/2-cz.y)/o.h;cz.z=z;const n=lay();cz.x=FOTO_PX/2-fx*n.w;cz.y=FOTO_PX/2-fy*n.h;gambar()};
 
  async function simpan(){if(!dirty())return;const d=klonP(D);delete d.musik;
-  if(!await saveProfil(d)){toast("Gagal menyimpan: penyimpanan peramban penuh.");return}
+  try{if(!await saveProfil(d)){toast("Gagal menyimpan: penyimpanan peramban penuh.");return}}
+  catch(error){toast("Gagal menyimpan profil: "+error.message);return}
   if(musOn())try{const o=JSON.parse(localStorage.getItem(MK_PREF))||{};localStorage.setItem(MK_PREF,JSON.stringify({...o,aktif:D.musik.aktif,vol:D.musik.vol}))}catch(e){} // dipakai pemutar saat dimuat ulang
   PF=gabung(d);notifIngat();draw("profil",false);B=JSON.stringify(D);upd();toast("Profil diperbarui");$("[data-p=tutup]",dr).focus()}
  function minta(){if(!dirty())return tutup();warn=true;ftR();$("#pf-ln",dr).focus()}
@@ -1087,7 +1098,7 @@ const PRF=(()=>{
    else if(e.target.id=="pf-cv"&&e.key.startsWith("Arrow")){e.preventDefault();const s=8;cz.x+=e.key=="ArrowLeft"?s:e.key=="ArrowRight"?-s:0;cz.y+=e.key=="ArrowUp"?s:e.key=="ArrowDown"?-s:0;gambar();simpanFoto()}
    else if(e.key=="Tab"){const q=$$("button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),a[href],canvas[tabindex]",dr).filter(x=>x.offsetParent&&!x.hidden),a=document.activeElement; // fokus terkunci di dalam drawer
     if(e.shiftKey&&(a==q[0]||!dr.contains(a))){e.preventDefault();q[q.length-1].focus()}else if(!e.shiftKey&&a==q[q.length-1]){e.preventDefault();q[0].focus()}}})}
- async function buka(op){if(dr)return;opener=op||document.activeElement;PF=await loadProfil();const u=DATA.user,[pr,pc]=PERAN[u.role];
+ async function buka(op){if(dr)return;opener=op||document.activeElement;try{PF=await loadProfil()}catch(error){toast("Profil gagal dimuat: "+error.message);return}const u=DATA.user,[pr,pc]=PERAN[u.role];
   D=klonP(PF);D.musik=musOn()?musikAwal():{aktif:true,vol:30};B=JSON.stringify(D);warn=false;img=null;
   ov=document.createElement("div");ov.className="dov";dr=document.createElement("aside");dr.className="dr pr";dr.setAttribute("role","dialog");dr.setAttribute("aria-modal","true");dr.setAttribute("aria-labelledby","pf-t");
   dr.innerHTML=`<button class="mb pxb" data-p="tutup" aria-label="Tutup panel">${ic("x")}</button><div class="psc"><div class="phd"><div class="pbn" id="pv-bn" style="background:var(--cv${D.cover+1})"><i></i><i></i></div><div class="pav" id="pv-av">${avt(u,D.foto)}</div>
@@ -1095,7 +1106,7 @@ const PRF=(()=>{
   document.body.append(ov,dr);$(".wrap").inert=true;isi();bind();ov.onclick=minta;dr.offsetWidth;ov.classList.add("on");dr.classList.add("on");$("[data-p=tutup]",dr).focus()}
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&dr&&!dr.contains(document.activeElement)){e.preventDefault();minta()}}); // cadangan bila fokus lepas dari drawer
  document.addEventListener("click",e=>{const b=e.target.closest("[data-a=profil]");if(b){closePop();buka(b)}}); // kartu dan menu avatar
- return{kartu,buka,notifIngat,muat:async()=>{PF=await loadProfil();const w=setInterval(()=>{if(S){clearInterval(w);notifIngat()}},100)}}})();
+ return{kartu,buka,notifIngat,muat:async()=>{try{PF=await loadProfil()}catch(error){console.error("Gagal memuat profil.",error)}const w=setInterval(()=>{if(S){clearInterval(w);notifIngat()}},100)}}})();
 PRF.muat();
 
 /* ===== Mulai ===== */
