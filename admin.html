@@ -74,7 +74,7 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
 .chip[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
 .chip.ok b{color:var(--ok)}.chip.bad b{color:var(--danger)}
 .bar2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;color:var(--muted);font-size:12px}.bar2 .sp{flex:1}
-.grp{min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--bg);overflow:hidden}
+.grp{flex:0 0 auto;min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--bg);overflow:hidden}
 .grp>summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 18px;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none}
 .grp>summary::-webkit-details-marker{display:none}
 .grp>summary:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
@@ -85,8 +85,9 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
 .grp[open]>summary .chev{transform:rotate(-135deg)}
 .grp[open]>summary{border-bottom:1px solid var(--border)}
 .g-b{max-height:300px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;background:var(--card)}
-.rw{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(130px,.8fr) minmax(0,1fr);gap:12px;align-items:start;padding:9px 14px;border-bottom:1px solid var(--border)}.rw:last-child{border-bottom:0}
+.rw{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.5fr);gap:6px 12px;align-items:start;padding:9px 14px;border-bottom:1px solid var(--border)}.rw:last-child{border-bottom:0}
 .rw>div{min-width:0;overflow-wrap:anywhere}.rw-a b{display:block;font-weight:600;overflow-wrap:anywhere}.rw small{display:block;color:var(--muted);overflow-wrap:anywhere}.rw a{overflow-wrap:anywhere}
+.rw-status{justify-self:end;text-align:right}.rw-meta{grid-column:1/-1}
 .rw .status-badge{max-width:100%;white-space:normal;text-align:center;line-height:1.35}
 #l-matakuliah table{table-layout:fixed}
 #l-matakuliah th:first-child,#l-matakuliah td:first-child{width:auto;overflow-wrap:anywhere}
@@ -94,8 +95,8 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
 #l-matakuliah .btn{width:auto;margin:0}
 .late{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;background:var(--danger-bg);color:var(--danger);font-size:11px;font-weight:600}
 .more{align-self:center;margin:4px 0}
-@media(max-width:920px){.grp>summary{grid-template-columns:minmax(0,1fr) 18px}.g-p{grid-column:1/2;grid-row:2}.rw{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:8px}.rw>div:last-child{grid-column:1/-1}.scl,.scl.big{max-height:70vh}}
-@media(max-width:560px){.rw{grid-template-columns:1fr}.rw>div:last-child{grid-column:auto}}
+@media(max-width:920px){.grp>summary{grid-template-columns:minmax(0,1fr) 18px}.g-p{grid-column:1/2;grid-row:2}.scl,.scl.big{max-height:70vh}}
+@media(max-width:560px){.rw{grid-template-columns:minmax(0,1fr)}.rw-status{justify-self:start;text-align:left}.rw-meta{grid-column:auto}}
 @media(max-width:820px){.et{grid-template-columns:1fr}.grid{grid-template-columns:1fr}header{padding:12px 16px}main{padding:16px}.row{grid-template-columns:1fr}}
 </style>
 </head>
@@ -448,16 +449,16 @@ function drawPengumpulan(d){
  rec.forEach(r=>{const id=view==="tugas"?r.t.id:r.a.id;let g=G.get(id);if(!g){g={id,a:r.a,t:r.t,c:{belum:0,tepat:0,terlambat:0},rows:[]};G.set(id,g)}g.c[r.st]++});
  vis.forEach(r=>G.get(view==="tugas"?r.t.id:r.a.id).rows.push(r));
  let gs=[...G.values()].filter(g=>g.rows.length);
- const nama=g=>view==="tugas"?g.t.judul:(g.a.nama||g.a.username);
+ const nama=g=>view==="tugas"?g.t.judul:(g.a.nama||g.a.username||g.a.nim||"Mahasiswa tanpa nama");
  gs.sort(so.value==="belum"?(x,y)=>y.c.belum-x.c.belum||urut(nama(x),nama(y)):so.value==="az"?(x,y)=>urut(view==="tugas"?x.t.judul:x.a.nim,view==="tugas"?y.t.judul:y.a.nim):view==="tugas"?(x,y)=>urutDeadline(x.t,y.t):(x,y)=>urut(nama(x),nama(y)));
  const total=gs.length,tampil=gs.slice(0,P.limit),n=Date.now();
  const auto=(q||status)&&total<=3;
  const row=r=>{const k=r.kirim,tautan=k&&k.driveUrl?` <a class="lk" href="${esc(k.driveUrl)}" target="_blank" rel="noopener">Buka berkas</a>`:"";
   const berkas=k?`${k.nama?esc(k.nama):"Berkas tanpa nama"}${k.kb?` · ${k.kb} KB`:""}${tautan}`:"";
-  const kiri=view==="tugas"?`<b>${esc(r.a.nama||r.a.username)}</b><small>${esc(r.a.nim||"-")} · ${esc(r.a.kelas||"-")}</small>`:`<b>${esc(r.t.judul)}</b><small>${esc(r.t.mk)} · deadline ${fmt(r.t.deadline)}</small>`;
-  return `<div class="rw"><div class="rw-a">${kiri}</div><div><span class="status-badge ${r.st}">${esc(STL[r.st])}</span></div><div>${k&&k.tgl?fmt(k.tgl):"-"}${berkas?`<small>${berkas}</small>`:""}</div></div>`};
+  const kiri=view==="tugas"?`<b>${esc(r.a.nama||r.a.username||r.a.nim||"Mahasiswa tanpa nama")}</b><small>${esc(r.a.nim||"-")} · ${esc(r.a.kelas||"-")}</small>`:`<b>${esc(r.t.judul)}</b><small>${esc(r.t.mk)} · deadline ${fmt(r.t.deadline)}</small>`;
+  return `<div class="rw"><div class="rw-a">${kiri}</div><div class="rw-status"><span class="status-badge ${r.st}">${esc(STL[r.st])}</span></div><div class="rw-meta">${k&&k.tgl?fmt(k.tgl):"-"}${berkas?`<small>${berkas}</small>`:""}</div></div>`};
  const grp=g=>{const tt=g.c.belum+g.c.tepat+g.c.terlambat,sel=g.c.tepat+g.c.terlambat,pc=v=>tt?(v/tt*100).toFixed(1):0,key=view+":"+g.id,
-  judul=view==="tugas"?`<b>${esc(g.t.judul)}</b><small>${esc(g.t.mk)} · deadline ${fmt(g.t.deadline)}${g.c.belum&&dlMs(g.t)<n?'<span class="late">Deadline lewat</span>':""}</small>`:`<b>${esc(g.a.nama||g.a.username)}</b><small>${esc(g.a.nim||"-")} · ${esc(g.a.kelas||"-")}</small>`;
+  judul=view==="tugas"?`<b>${esc(g.t.judul)}</b><small>${esc(g.t.mk)} · deadline ${fmt(g.t.deadline)}${g.c.belum&&dlMs(g.t)<n?'<span class="late">Deadline lewat</span>':""}</small>`:`<b>${esc(nama(g))}</b><small>${esc(g.a.nim||"-")} · ${esc(g.a.kelas||"-")}</small>`;
   return `<details class="grp" data-key="${esc(key)}"${P.open.has(key)||auto?" open":""}><summary><div class="g-t">${judul}</div><div class="g-p"><div class="pb" title="${g.c.tepat} tepat · ${g.c.terlambat} terlambat · ${g.c.belum} belum"><i class="ok" style="width:${pc(g.c.tepat)}%"></i><i class="bad" style="width:${pc(g.c.terlambat)}%"></i></div><small>${sel}/${tt} terkumpul${g.c.belum?` · ${g.c.belum} belum`:""}${g.c.terlambat?` · ${g.c.terlambat} terlambat`:""}</small></div><span class="chev" aria-hidden="true"></span></summary><div class="g-b">${g.rows.map(row).join("")}</div></details>`};
  const sisa=total-tampil.length;
  $("#i-pengumpulan").textContent=total?`Menampilkan ${tampil.length} dari ${total} ${view==="tugas"?"tugas":"mahasiswa"} · ${vis.length} entri`:"";
