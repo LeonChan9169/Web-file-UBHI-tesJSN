@@ -92,7 +92,7 @@ const kosongkanBerkas=()=>tx("readwrite",s=>s.clear()).catch(()=>{});
 const siap=seed();
 
 /* Akses data */
-const muat=()=>baca(K,{akun:[],matakuliah:[],tugas:[],materi:[]});
+const muat=()=>{const d=baca(K,{akun:[],matakuliah:[],tugas:[],materi:[],pengumuman:[]});if(!Array.isArray(d.pengumuman))d.pengumuman=[];return d};
 const simpan=d=>tulis(K,d);
 
 /* Sumber publik untuk materi/tugas; sesi dan progres lokal hanya menjadi fallback saat Apps Script tidak aktif. */
@@ -165,7 +165,7 @@ function drafLokal(pub){
  const lokal=Date.parse(penanda),publik=Date.parse(pub&&pub.updatedAt);
  if(penanda!=="draf"&&(!Number.isFinite(lokal)||(Number.isFinite(publik)&&lokal<=publik)))return null;
  const d=muat();
- return{matakuliah:d.matakuliah||[],materi:d.materi,tugas:d.tugas,updatedAt:penanda};
+ return{matakuliah:d.matakuliah||[],materi:d.materi,tugas:d.tugas,pengumuman:d.pengumuman||[],updatedAt:penanda};
 }
 async function muatPublik(paksa=false){
  if(appsScriptAktif()){
@@ -335,6 +335,7 @@ function terapkan(D,pub){
  Object.keys(u).forEach(k=>{if(!u[k])delete u[k]});
  D.user={nama:"-",nim:"-",prodi:"-",kelas:"-",...u,role:"peserta",foto:""};
  D.matakuliah=mk;D.matakuliahInfo=mk.map(()=>({kode:"-",kelas:D.user.kelas,prodi:D.user.prodi}));
+ D.pengumuman=Array.isArray(p.pengumuman)?p.pengumuman:[];
  const mt=p.materi.filter(x=>new Date(x.tgl).getTime()<=n); // materi bertanggal masa depan baru tampil pada tanggalnya
  D.tugasId=p.tugas.map(t=>t.id);D.materiId=mt.map(x=>x.id);
  D.tugas=p.tugas.map(t=>{const k=kum[t.id];return[t.judul,ix(t.mk),(new Date(t.deadline)-n)/JAM,k&&k.riw.length?k.riw[k.riw.length-1].st:"belum"]});
