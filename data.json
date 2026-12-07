@@ -38,5 +38,6 @@
     {"id":"pti-t-2026-11","judul":"Tugas 11: IP Address dan Layanan Jaringan","mk":"Jaringan Komputer Dasar","ket":"Rancang pembagian alamat IP untuk dua ruang laboratorium dan uji skenario koneksi.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-11-12T08:00","deadline":"2026-11-25T23:59"},
     {"id":"pti-t-2026-12","judul":"Tugas 12: Evaluasi Pembelajaran Berbantuan TIK","mk":"Pengantar Pendidikan","ket":"Buat rubrik evaluasi sederhana untuk satu aktivitas belajar berbantuan TIK.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2026-12-12T08:00","deadline":"2026-12-25T23:59"},
     {"id":"pti-t-2027-01","judul":"Tugas 13: Proyek Integratif PTI","mk":"Dasar Pemrograman","ket":"Bangun prototipe aplikasi pembelajaran sederhana dan dokumentasikan pengujian pengguna.","tipe":"pdf","kb":0,"driveUrl":"","driveId":"","mulai":"2027-01-12T08:00","deadline":"2027-01-25T23:59"}
-  ]
+  ],
+  "pengumuman": []
 }
