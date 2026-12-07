@@ -2,12 +2,18 @@
    Saat Apps Script aktif, daftar akun dan autentikasi memakai cloud; localStorage hanya menyimpan sesi dan data demo/offline. */
 const DB=(()=>{
 "use strict";
-const K="situasi.db",SS="situasi.sesi",KM="situasi.kumpul",JAM=36e5,pad=n=>String(n).padStart(2,"0");
+const K="situasi.db",SS="situasi.sesi",KM="situasi.kumpul",KP="situasi.kumpul.pending",JAM=36e5,pad=n=>String(n).padStart(2,"0");
 const baca=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const tulis=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+function setKumpulPending(username,taskIds,pending){
+ const all=baca(KP,{}),tasks=all[username]||{};
+ taskIds.forEach(id=>{if(pending)tasks[id]=true;else delete tasks[id]});
+ if(Object.keys(tasks).length)all[username]=tasks;else delete all[username];
+ return tulis(KP,all)
+}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const loc=t=>{const d=new Date(t);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
-let pengumpulanCloud={};
+let pengumpulanCloud={},pengumpulanCloudLoaded=false;
 
 /* Password disimpan sebagai hash + salt, bukan teks asli */
 function cyrb(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}
@@ -166,7 +172,11 @@ async function muatPublik(paksa=false){
   if(publikCache&&!paksa)return publikCache;
   const remote=await panggilGas("getContent",{});
   if(!adaPub(remote))throw new Error("Apps Script mengembalikan format data yang tidak valid.");
-  pengumpulanCloud=remote.pengumpulan&&typeof remote.pengumpulan==="object"?remote.pengumpulan:{};
+  if(!remote.pengumpulan||typeof remote.pengumpulan!=="object"||Array.isArray(remote.pengumpulan)){
+   throw new Error("Apps Script mengembalikan data pengumpulan yang tidak valid.");
+  }
+  pengumpulanCloud=remote.pengumpulan;
+  pengumpulanCloudLoaded=true;
   publikCache=remote;return publikCache;
  }
  const draf=drafLokal(publikCache);
@@ -179,7 +189,7 @@ async function muatPublik(paksa=false){
  }catch(e){} // mis. dibuka lewat file:// tanpa server lokal: jatuh ke data localStorage di bawah
  try{await siap}catch(e){}
  return muat()} // fallback tidak disimpan ke publikCache, supaya pemanggilan berikutnya mencoba data.json lagi
-async function reset(){try{Object.keys(localStorage).filter(k=>k.startsWith("situasi.profil.")).forEach(k=>localStorage.removeItem(k));[K,KM,SS].forEach(k=>localStorage.removeItem(k))}catch(e){}await kosongkanBerkas();await seed()}
+async function reset(){try{Object.keys(localStorage).filter(k=>k.startsWith("situasi.profil.")).forEach(k=>localStorage.removeItem(k));[K,KM,KP,SS].forEach(k=>localStorage.removeItem(k))}catch(e){}await kosongkanBerkas();await seed()}
 
 /* Sesi login */
 function sesi(){
@@ -241,14 +251,18 @@ function wajib(role){
 
 /* Pengumpulan tugas milik mahasiswa yang login */
 const kumpul=u=>{
- const lokal=baca(KM,{});
- const gabungan={...(pengumpulanCloud[u]||{}),...(lokal[u]||{})};
+ const lokal=baca(KM,{}),akunLokal=lokal[u]||{};
+ if(!appsScriptAktif())return akunLokal;
+ if(!pengumpulanCloudLoaded)return{...(pengumpulanCloud[u]||{}),...akunLokal};
+ const gabungan={...(pengumpulanCloud[u]||{})},pending=baca(KP,{})[u]||{};
+ Object.keys(pending).forEach(id=>{if(akunLokal[id])gabungan[id]=akunLokal[id]});
  return gabungan;
 };
 /* Dipakai admin: ganti seluruh catatan pengumpulan satu mahasiswa (objek kosong = hapus catatannya) */
 function setKumpul(u,o){const a=baca(KM,{});if(o&&Object.keys(o).length)a[u]=o;else delete a[u];return tulis(KM,a)}
 function simpanKumpul(id,kirim,riw,file=null){
  const s=sesi();if(!s)return Promise.resolve(false);
+ if(appsScriptAktif())setKumpulPending(s.username,[id],true);
  const a=baca(KM,{});(a[s.username]=a[s.username]||{})[id]={kirim,riw};tulis(KM,a);
  if(!appsScriptAktif())return Promise.resolve(false);
  return (async()=>{
@@ -261,6 +275,8 @@ function simpanKumpul(id,kirim,riw,file=null){
   await panggilGas("saveSubmission",{username:s.username,taskId:id,submission:{kirim:cloudKirim,riw}});
   pengumpulanCloud[s.username]=pengumpulanCloud[s.username]||{};
   pengumpulanCloud[s.username][id]={kirim:cloudKirim,riw};
+  pengumpulanCloudLoaded=true;
+  setKumpulPending(s.username,[id],false);
   return true;
  })();
 }
@@ -283,6 +299,21 @@ async function imporAkunCloud(accounts,token){
 }
 async function buatAkunCloud(account,password,token){return panggilGas("createAccount",{account,password,token})}
 async function ubahAkunCloud(account,password,token){return panggilGas("updateAccount",{account,password,token})}
+async function updateSubmissionStatusesCloud(username,updates,token){
+ const result=await panggilGas("updateSubmissionStatuses",{username,updates,token});
+ if(!result||!result.updated||typeof result.updated!=="object"||Array.isArray(result.updated)){
+  throw new Error("Respons perubahan status pengumpulan tidak valid.");
+ }
+ setKumpulPending(username,Object.keys(result.updated),false);
+ const cached={...(pengumpulanCloud[username]||{})};
+ Object.keys(result.updated).forEach(id=>{
+  if(result.updated[id])cached[id]=result.updated[id];
+  else delete cached[id];
+ });
+ pengumpulanCloud[username]=cached;
+ pengumpulanCloudLoaded=true;
+ return result;
+}
 async function hapusAkunCloud(id,token){return panggilGas("deleteAccount",{id,token})}
 async function muatProfilCloud(){
  const s=sesi();
@@ -325,4 +356,4 @@ function pasca(o,r,pub){
   m.driveUrl=x&&x.driveUrl||"";m.driveId=x&&x.driveId||"";m.tipe=x&&x.tipe||"pdf"});
  return o}
 
-return{siap,muat,simpan,uid,loc,hash,reset,simpanBerkas,ambilBerkas,hapusBerkas,sesi,masuk,keluar,wajib,kumpul,setKumpul,simpanKumpul,daftarAkunCloud,imporAkunCloud,buatAkunCloud,ubahAkunCloud,hapusAkunCloud,kosongkanAkunLokal,terapkan,pasca,muatPublik,appsScriptAktif,verifikasiAdmin,simpanPublik,unggahPublik,muatProfilCloud,simpanProfilCloud,contohPTI}})();
+return{siap,muat,simpan,uid,loc,hash,reset,simpanBerkas,ambilBerkas,hapusBerkas,sesi,masuk,keluar,wajib,kumpul,setKumpul,simpanKumpul,daftarAkunCloud,imporAkunCloud,buatAkunCloud,ubahAkunCloud,updateSubmissionStatusesCloud,hapusAkunCloud,kosongkanAkunLokal,terapkan,pasca,muatPublik,appsScriptAktif,verifikasiAdmin,simpanPublik,unggahPublik,muatProfilCloud,simpanProfilCloud,contohPTI}})();
