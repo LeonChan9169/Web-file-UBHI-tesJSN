@@ -57,7 +57,8 @@ function olah0(r){const n=Date.now(),mk=r.matakuliah;
   kirim=sd?{tgl:Math.min(n,status=="tepat"?dl-(6+id%18)*HR:dl+(2+id%5)*HR),nama:`Jawaban-${slug}-${id+1}.pdf`,kb:240+id*137%900}:null; // TODO API: data pengumpulan dari server
   return{id,judul,mk:mk[m],mki:m,deadline:dl,status,desk:r.deskripsiContoh[id%r.deskripsiContoh.length],lamp:{nama:`Soal-${slug}-${id+1}.pdf`,kb:180+id*53%400},kirim,riw:kirim?[{tgl:kirim.tgl,st:status}]:[]}});
  if(DEMO_LEWAT){const t=tugas.filter(x=>x.status=="belum").pop();if(t){t.status="lewat";t.deadline=n-52*HR}}
- return{...r,tugas,materi:r.materi.map(([nama,m,h,kb],id)=>({id,nama,mk:mk[m],mki:m,kb,tgl:n+h*HR})),mkInfo:r.matakuliahInfo,notif:r.notifikasi.map(x=>({...x,tgl:n+x.h*HR})),umum:r.pengumuman.map(x=>({...x,tgl:n+x.h*HR}))}}
+ const umum=(Array.isArray(r.pengumuman)?r.pengumuman:[]).map(x=>({...x,tgl:Number.isFinite(Date.parse(x.tgl))?Date.parse(x.tgl):n+(Number(x.h)||0)*HR})).sort((a,b)=>b.tgl-a.tgl);
+ return{...r,tugas,materi:r.materi.map(([nama,m,h,kb],id)=>({id,nama,mk:mk[m],mki:m,kb,tgl:n+h*HR})),mkInfo:r.matakuliahInfo,notif:r.notifikasi.map(x=>({...x,tgl:n+x.h*HR})),umum}}
 const olah=r=>DB.pasca(olah0(r),r,PUB);
 function hit(){const n=Date.now(),T=S.tugas;T.forEach(t=>{if(t.status=="belum"&&t.deadline<n)t.status="lewat"});
  const sd=T.filter(sdh),bl=T.filter(t=>!sdh(t)),u=[0,0,0];bl.forEach(t=>u[sisa(t).u-1]++);
@@ -199,8 +200,7 @@ R.progres=()=>{const L=S.matakuliah.map((n,i)=>{const t=S.tugas.filter(x=>x.mki=
  return hd("book","Progres per Matakuliah")+J(L,x=>{const c=x.p<.5?"danger-text":x.p<.8?"accent":"success-text";return `<div class="pg"><span title="${x.n}">${x.n}</span><div class="pb" role="img" aria-label="${Math.round(x.p*100)} persen"><i style="width:${x.p*100}%;background:var(--${c})"></i></div><span class="mu">${x.k}/${x.y} tugas</span></div>`})};
 R.materi=()=>{const n=Date.now();
  return hd("file","Materi Terbaru")+`<div class="mtl">${J([...S.materi].sort((a,b)=>b.tgl-a.tgl).slice(0,3),m=>`<div class="it"><span class="cip dg">${ic("file")}</span><div><b title="${m.nama}">${m.nama}</b><small>${m.mk} · ${lalu(n-m.tgl)}${m.tersedia?"":" · Berkas belum dilampirkan"}</small></div>${n-m.tgl<=3*DAY?bd("ok","check","Baru"):""}<span class="mtl-act" style="display:inline-flex;gap:6px;flex-shrink:0"><button class="go2" data-a="m-lihat" data-v="${m.id}" title="${m.tersedia?"Lihat / Baca Dokumen":"Berkas belum dilampirkan"}" aria-label="${m.tersedia?"Lihat / Baca Dokumen":"Berkas belum dilampirkan"}: ${escT(m.nama)}"${m.tersedia?"":" disabled"}>${ic("eye")}</button><button class="go2" data-a="m-unduh" data-v="${m.id}" title="${m.tersedia?"Download":"Berkas belum dilampirkan"}" aria-label="${m.tersedia?"Download":"Berkas belum dilampirkan"}: ${escT(m.nama)}"${m.tersedia?"":" disabled"}>${ic("dl")}</button></span></div>`)}</div><a class="more" href="#/materi" data-a="ke" data-v="materi">Lihat semua materi ${ic("arrowr")}</a>`};
-R.pengumuman=()=>{const a=S.umum[0];
- return `<span class="lab">PENGUMUMAN</span>`+(a?`<h3 style="font-size:16px;font-weight:600">${a.judul}</h3><p class="mu cl">${a.isi}</p><small class="mu">${tglP(a.tgl)}</small><button class="btn b2" data-a="toast" data-v="Halaman pengumuman belum dipasang">Baca selengkapnya</button>`:`<p class="mu">Belum ada pengumuman.</p>`)};
+R.pengumuman=()=>`<span class="lab">PENGUMUMAN</span>`+(S.umum.length?J(S.umum.slice(0,3),a=>`<article class="pa"><h3>${escT(a.judul)}</h3><p class="mu cl">${escT(a.isi)}</p><small class="mu">${tglP(a.tgl)}</small></article>`):`<p class="mu">Belum ada pengumuman.</p>`);
 
 /* Agenda Minggu Ini: strip 7 hari mulai hari ini + maksimal 3 tugas belum terkumpul pada 7 hari ke depan */
 R.agenda=()=>{const n=new Date(),y0=n.getFullYear(),m0=n.getMonth(),d0=n.getDate(),HRI=["Min","Sen","Sel","Rab","Kam","Jum","Sab"],fl=new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long"}),
