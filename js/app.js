@@ -1096,7 +1096,7 @@ const PRF=(()=>{
   document.body.append(ov,dr);$(".wrap").inert=true;isi();bind();ov.onclick=minta;dr.offsetWidth;ov.classList.add("on");dr.classList.add("on");$("[data-p=tutup]",dr).focus()}
  document.addEventListener("keydown",e=>{if(e.key=="Escape"&&dr&&!dr.contains(document.activeElement)){e.preventDefault();minta()}}); // cadangan bila fokus lepas dari drawer
  document.addEventListener("click",e=>{const b=e.target.closest("[data-a=profil]");if(b){closePop();buka(b)}}); // kartu dan menu avatar
- return{kartu,buka,notifIngat,muat:async()=>{try{PF=await loadProfil()}catch(error){console.error("Gagal memuat profil.",error)}const w=setInterval(()=>{if(S){clearInterval(w);notifIngat()}},100)}}})();
+ return{kartu,buka,notifIngat,muat:async()=>{try{PF=await loadProfil();if(S)draw("profil",false)}catch(error){console.error("Gagal memuat profil.",error)}const w=setInterval(()=>{if(S){clearInterval(w);notifIngat()}},100)}}})();
 PRF.muat();
 
 /* ===== Mulai ===== */
