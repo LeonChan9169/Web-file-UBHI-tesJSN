@@ -107,7 +107,7 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
 </header>
 <main>
  <h1>Kelola Data</h1>
- <p class="mu" id="sync-intro">Mata kuliah, tugas, dan materi akan disinkronkan ke Google Drive agar tampil di perangkat lain setelah Apps Script dikonfigurasi.</p>
+ <p class="mu" id="sync-intro">Mata kuliah, tugas, materi, dan pengumuman akan disinkronkan ke Google Drive agar tampil di perangkat lain setelah Apps Script dikonfigurasi.</p>
  <div class="foot bar"><button class="btn" id="btn-export-json" type="button">Export / Download data.json</button><button class="btn g" id="btn-copy-json" type="button">Copy JSON</button><small class="mu" id="json-status">Siap diekspor ke data.json</small></div>
  <div class="foot bar" id="gas-panel">
   <input id="gas-key" type="password" autocomplete="off" placeholder="Kunci sinkronisasi admin" aria-label="Kunci sinkronisasi admin">
@@ -120,6 +120,7 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
   <button class="tab" role="tab" data-tab="matakuliah" aria-selected="false">Mata Kuliah<b id="n-matakuliah">0</b></button>
   <button class="tab" role="tab" data-tab="tugas" aria-selected="false">Tugas<b id="n-tugas">0</b></button>
   <button class="tab" role="tab" data-tab="materi" aria-selected="false">Materi<b id="n-materi">0</b></button>
+  <button class="tab" role="tab" data-tab="pengumuman" aria-selected="false">Pengumuman<b id="n-pengumuman">0</b></button>
   <button class="tab" role="tab" data-tab="pengumpulan" aria-selected="false">Pengumpulan Mahasiswa<b id="n-pengumpulan">0</b></button>
  </div>
 
@@ -176,6 +177,16 @@ dialog::backdrop{background:rgba(8,12,20,.6)}
     <select id="mk-materi" aria-label="Filter mata kuliah"><option value="">Semua mata kuliah</option></select>
     <select id="so-materi" aria-label="Urutkan materi"><option value="baru">Terbaru diunggah</option><option value="lama">Terlama</option><option value="judul">Judul A–Z</option></select></div>
    <div id="l-materi" class="scl"></div></div>
+ </section>
+
+ <section class="grid" data-p="pengumuman" hidden>
+  <form class="card" id="f-pengumuman" autocomplete="off"><h2>Tambah pengumuman</h2>
+   <label for="p-judul">Judul</label><input id="p-judul" name="judul" required maxlength="120" placeholder="mis. Perubahan jadwal perkuliahan">
+   <label for="p-isi">Isi pengumuman</label><textarea id="p-isi" name="isi" required maxlength="2000" placeholder="Tuliskan informasi yang perlu diketahui mahasiswa"></textarea>
+   <span class="hint">Pengumuman akan tampil di dashboard mahasiswa.</span>
+   <button class="btn" type="submit">Terbitkan pengumuman</button>
+  </form>
+  <div class="card"><div class="card-h"><h2>Daftar pengumuman</h2><span class="cnt" id="c-pengumuman"></span></div><div id="l-pengumuman" class="scl"></div></div>
  </section>
 
   <section class="card" data-p="pengumpulan" hidden>
@@ -255,7 +266,7 @@ const STL={belum:"Belum dikumpulkan",tepat:"Selesai · tepat waktu",terlambat:"S
 let tt;function toast(t,err){const e=$("#toast");e.textContent=t;e.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>e.className="",2800)}
 $("#who").textContent="Masuk sebagai "+ses.username+(ses.role==="dosen"?" · Dosen":"");
 if(ses.role==="dosen"){
- document.querySelectorAll('.tab[data-tab="akun"],.tab[data-tab="matakuliah"],.tab[data-tab="tugas"],.tab[data-tab="materi"],[data-p="akun"],[data-p="matakuliah"],[data-p="tugas"],[data-p="materi"]').forEach(el=>el.hidden=true);
+ document.querySelectorAll('.tab[data-tab="akun"],.tab[data-tab="matakuliah"],.tab[data-tab="tugas"],.tab[data-tab="materi"],.tab[data-tab="pengumuman"],[data-p="akun"],[data-p="matakuliah"],[data-p="tugas"],[data-p="materi"]').forEach(el=>el.hidden=true);
  document.querySelectorAll(".foot.bar,main>.foot:not(.bar)").forEach(el=>el.hidden=true);
  document.querySelector("h1").textContent="Pemantauan Pengumpulan";
  $("#sync-intro").textContent="Lihat status tugas dan berkas yang dikumpulkan setiap mahasiswa.";
@@ -277,14 +288,14 @@ const akunAktif=d=>DB.appsScriptAktif()?(akunCloud||[]):d.akun;
 let cloudKosong=false;
 if(DB.appsScriptAktif()){
  $("#gas-key").value=gasKey();
- $("#sync-intro").textContent="Mata kuliah, tugas, dan materi tersinkron ke Drive. File yang diunggah otomatis dibagikan dengan siapa saja yang memiliki link.";
+ $("#sync-intro").textContent="Mata kuliah, tugas, materi, dan pengumuman tersinkron ke Drive. File yang diunggah otomatis dibagikan dengan siapa saja yang memiliki link.";
  $("#t-file-hint").textContent=$("#m-file-hint").textContent="Opsional. Maks. 5 MB; file otomatis disimpan di Drive dan dapat dibuka siapa saja yang memiliki link.";
  gasStatus("Menghubungkan ke Apps Script…");
  try{
   const pub=await Promise.race([DB.muatPublik(true),new Promise((_,no)=>setTimeout(()=>no(new Error("Apps Script tidak merespons dalam 8 detik.")),8000))]);
   if(!pub||!Array.isArray(pub.materi)||!Array.isArray(pub.tugas))throw new Error("Data dari Apps Script tidak valid.");
-  cloudKosong=!(pub.matakuliah||[]).length&&!pub.materi.length&&!pub.tugas.length;
-  if(!cloudKosong){const d=DB.muat();d.matakuliah=Array.isArray(pub.matakuliah)?pub.matakuliah:[];d.materi=pub.materi;d.tugas=pub.tugas;DB.simpan(d)}
+  cloudKosong=!(pub.matakuliah||[]).length&&!pub.materi.length&&!pub.tugas.length&&!(pub.pengumuman||[]).length;
+  if(!cloudKosong){const d=DB.muat();d.matakuliah=Array.isArray(pub.matakuliah)?pub.matakuliah:[];d.materi=pub.materi;d.tugas=pub.tugas;d.pengumuman=Array.isArray(pub.pengumuman)?pub.pengumuman:[];DB.simpan(d)}
   $("#gas-bootstrap").hidden=!cloudKosong;
   gasStatus(pub.recoveryRequired?pub.recoveryMessage:cloudKosong?"Cloud masih kosong. Simpan data lokal ke cloud satu kali.":"Tersambung · data dimuat dari Drive.");
  }catch(error){gasStatus(error.message);toast("Gagal memuat data Apps Script: "+error.message,1)}
@@ -292,10 +303,10 @@ if(DB.appsScriptAktif()){
  $("#sync-intro").textContent="Sinkron otomatis belum aktif. Deploy Apps Script, lalu masukkan URL-nya ke js/apps-script-config.js.";
  gasStatus("Belum dikonfigurasi. Isi URL deployment di js/apps-script-config.js.");
  const pub=await Promise.race([DB.muatPublik(true),new Promise(r=>setTimeout(()=>r(null),8000))]);
- const dariJson=!!pub&&!pub.akun&&Array.isArray(pub.materi)&&Array.isArray(pub.tugas)&&(pub.materi.length>0||pub.tugas.length>0);
+ const dariJson=!!pub&&!pub.akun&&Array.isArray(pub.materi)&&Array.isArray(pub.tugas)&&(pub.materi.length>0||pub.tugas.length>0||(pub.pengumuman||[]).length>0);
  const sk=getSk(),tahan=!!sk&&(sk==="draf"||!(Date.parse(pub&&pub.updatedAt)>=Date.parse(sk)));
  if(!dariJson)toast("data.json tidak terbaca. Memakai data tersimpan di browser ini.",1);
- else if(!tahan){const d=DB.muat();d.matakuliah=Array.isArray(pub.matakuliah)?pub.matakuliah:[];d.materi=pub.materi;d.tugas=pub.tugas;DB.simpan(d);setSk("")}
+ else if(!tahan){const d=DB.muat();d.matakuliah=Array.isArray(pub.matakuliah)?pub.matakuliah:[];d.materi=pub.materi;d.tugas=pub.tugas;d.pengumuman=Array.isArray(pub.pengumuman)?pub.pengumuman:[];DB.simpan(d);setSk("")}
  else if(sk!=="draf")stJson("Sudah diekspor, tetapi data.json di hosting belum diperbarui · menampilkan data lokal");
  if(getSk()==="draf")stJson(TXT_DRAF)
 }
@@ -303,7 +314,7 @@ if(DB.appsScriptAktif()){
 async function sinkronkan(d){
  if(!DB.appsScriptAktif()){tandaiDraf();return false}
  const token=gasKey();if(!token)throw new Error("Masukkan kunci sinkronisasi admin terlebih dahulu.");
- const result=await DB.simpanPublik({matakuliah:daftarMatakuliah(d),materi:d.materi,tugas:d.tugas},token);
+ const result=await DB.simpanPublik({matakuliah:daftarMatakuliah(d),materi:d.materi,tugas:d.tugas,pengumuman:d.pengumuman||[]},token);
  setSk("");stJson("Tersinkron · "+new Date(result.updatedAt).toLocaleString("id-ID"));
  gasStatus("Tersambung · perubahan tersimpan di Drive.");
  $("#gas-bootstrap").hidden=true;cloudKosong=false;
@@ -334,7 +345,7 @@ $("#gas-save-key").addEventListener("click",async()=>{
  }catch(error){gasStatus(error.message);toast("Kunci sinkronisasi gagal: "+error.message,1)}
 });
 $("#gas-bootstrap").addEventListener("click",async()=>{
- if(!confirm("Salin semua tugas dan materi lokal ke cloud? Data cloud yang ada akan diganti."))return;
+ if(!confirm("Salin semua mata kuliah, tugas, materi, dan pengumuman lokal ke cloud? Data cloud yang ada akan diganti."))return;
  try{await sinkronkan(DB.muat());toast("Data lokal berhasil disalin ke cloud.")}
  catch(error){gasStatus(error.message);toast("Gagal menyalin data: "+error.message,1)}
 });
@@ -351,7 +362,8 @@ function buatPayloadJson() {
     updatedAt: new Date().toISOString(),
     matakuliah: daftarMatakuliah(d),
     materi: d.materi.map(bersihItem),
-    tugas: d.tugas.map(bersihItem)
+    tugas: d.tugas.map(bersihItem),
+    pengumuman: d.pengumuman||[]
   }, null, 2);
 }
 function selesaiEkspor(json){
@@ -381,7 +393,7 @@ function draw(){
  const aks=a=>`<td class="ak"><button class="btn g s" type="button" data-edit="${esc(a.id)}">Edit</button><button class="btn d s" type="button" data-del="akun" data-id="${esc(a.id)}">Hapus</button></td>`;
  $("#l-akun").innerHTML=tbl(["Username","Nama","NIM / Kelas","Peran","Tugas selesai"],akun.map(a=>{const km=DB.kumpul(a.username),mhs=a.role==="mahasiswa"||a.role==="peserta",ok=d.tugas.filter(t=>stNow(km[t.id])!=="belum").length;
   return `<tr><td><b>${esc(a.username)}</b></td><td>${esc(a.nama)}<small>${esc(a.email||a.prodi||"")}</small></td><td>${esc(a.nim||"-")}<small>${esc(a.kelas||"")}</small></td><td><span class="tag">${esc(a.role)}</span></td><td>${mhs?`<span class="pg">${ok} / ${d.tugas.length}</span>`:"-"}</td>${aks(a)}</tr>`}));
- drawMatakuliah(d);drawTugas(d);drawMateri(d);
+ drawMatakuliah(d);drawTugas(d);drawMateri(d);drawPengumuman(d);
  drawPengumpulan(d);
 }
 
@@ -424,6 +436,13 @@ function drawMateri(d){
  $("#c-materi").textContent=a.length===d.materi.length?d.materi.length+" materi":a.length+" dari "+d.materi.length+" materi";
  sclSet($("#l-materi"),a.length?a.map(m=>
   `<article class="it"><div class="it-h"><div class="it-t"><b>${esc(m.judul)}</b><small>${esc(m.mk)}</small></div></div>${m.ket?`<p class="it-k">${esc(cut(m.ket,160))}</p>`:""}<div class="it-m"><span>Diunggah ${fmt(m.tgl)}</span>${bk(m.berkas)}</div><div class="it-f">${gdt(m)}${hps("materi",m.id)}</div></article>`).join(""):empty(d.materi.length?"Tidak ada materi yang cocok dengan filter.":"Belum ada data."));
+}
+
+function drawPengumuman(d){
+ const items=(Array.isArray(d.pengumuman)?d.pengumuman:[]).slice().sort((a,b)=>(Date.parse(b.tgl)||0)-(Date.parse(a.tgl)||0));
+ $("#n-pengumuman").textContent=items.length;
+ $("#c-pengumuman").textContent=items.length+" pengumuman";
+ $("#l-pengumuman").innerHTML=items.length?items.map(a=>`<article class="it"><div class="it-h"><div class="it-t"><b>${esc(a.judul)}</b><small>${fmt(a.tgl)}</small></div></div><p class="it-k">${esc(a.isi)}</p><div class="it-f"><span></span><button class="btn d s" type="button" data-del="pengumuman" data-id="${esc(a.id)}">Hapus</button></div></article>`).join(""):empty("Belum ada pengumuman.");
 }
 
 /* Pemantauan: ringkasan, filter, dan kelompok yang bisa dibuka-tutup */
@@ -538,6 +557,16 @@ $("#f-materi").addEventListener("submit",async e=>{e.preventDefault();
  d.materi.push({id:DB.uid(),judul:val(f,"judul"),mk:val(f,"mk"),ket:val(f,"ket"),tipe:f.elements.tipe.value,...link,kb:r.b?r.b.kb:kb,berkas:r.b,tgl:DB.loc(Date.now()),dibuat:Date.now()});
  DB.simpan(d);f.reset();segarDrive();draw();await sinkronSetelahUbah(d,"Materi")});
 
+$("#f-pengumuman").addEventListener("submit",async e=>{e.preventDefault();
+ if(DB.appsScriptAktif()&&!gasKey())return toast("Masukkan dan gunakan kunci sinkronisasi admin terlebih dahulu.",1);
+ const f=e.target,judul=val(f,"judul"),isi=val(f,"isi");
+ if(!judul||judul.length>120)return toast("Judul pengumuman harus 1–120 karakter.",1);
+ if(!isi||isi.length>2000)return toast("Isi pengumuman harus 1–2.000 karakter.",1);
+ const d=DB.muat(),tgl=Date.now();
+ d.pengumuman=Array.isArray(d.pengumuman)?d.pengumuman:[];
+ d.pengumuman.unshift({id:DB.uid(),judul,isi,tgl:new Date(tgl).toISOString(),dibuat:tgl});
+ DB.simpan(d);f.reset();draw();await sinkronSetelahUbah(d,"Pengumuman")});
+
 /* Edit akun: nama, email, sandi, data diri, dan status pengumpulan tiap tugas */
 const dlg=$("#dlg"),fe=$("#f-edit");let editId=null;
 function bukaEdit(id){
@@ -628,7 +657,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-del]
  DB.simpan(d);
  if(x.berkas)DB.hapusBerkas(x.berkas.id).catch(()=>{});
  if(t==="akun")try{localStorage.removeItem("situasi.profil."+x.username)}catch(_){}
- draw();if(t!=="akun")await sinkronSetelahUbah(d,t==="tugas"?"Tugas":t==="materi"?"Materi":"Mata kuliah");else toast("Data dihapus.")});
+ draw();if(t!=="akun")await sinkronSetelahUbah(d,t==="tugas"?"Tugas":t==="materi"?"Materi":t==="pengumuman"?"Pengumuman":"Mata kuliah");else toast("Data dihapus.")});
 
 $("#reset").addEventListener("click",async()=>{
  if(DB.appsScriptAktif()&&!gasKey())return toast("Gunakan kunci sinkronisasi admin sebelum mengganti isi cloud.",1);
