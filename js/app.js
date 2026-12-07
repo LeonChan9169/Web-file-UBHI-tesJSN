@@ -27,7 +27,7 @@ async function getDashboardData(){
 async function refreshRemoteDashboard(){
  if(!DB.appsScriptAktif())return;
  const pub=await DB.muatPublik(true);
- if(PUB&&PUB.updatedAt===pub.updatedAt)return;
+ if(PUB&&PUB.updatedAt===pub.updatedAt&&PUB.pengumpulanUpdatedAt===pub.pengumpulanUpdatedAt)return;
  PUB=pub;DB.terapkan(DATA,pub);S=olah(DATA);hit();renderAll(false)
 }
 
