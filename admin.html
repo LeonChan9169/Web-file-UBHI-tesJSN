@@ -579,10 +579,21 @@ fe.addEventListener("submit",async e=>{e.preventDefault();
    const saved=await DB.ubahAkunCloud(changes,pw,gasKey());
    akunCloud=akunCloud.map(x=>x.id===saved.id?saved:x);
    if(a.role==="mahasiswa"||a.role==="peserta"){
-    const km=DB.kumpul(a.username),dipilih={};
-    $("#e-list").querySelectorAll("select").forEach(s=>dipilih[s.dataset.t]=s.value);
+    const km=DB.kumpul(a.username),dipilih={},updates=[];
+    $("#e-list").querySelectorAll("select").forEach(s=>{
+     dipilih[s.dataset.t]=s.value;
+     if(s.value!==s.dataset.awal)updates.push({taskId:s.dataset.t,status:s.value})
+    });
     d.tugas.forEach(t=>{if(dipilih[t.id])setStatus(km,t,dipilih[t.id])});
-    DB.setKumpul(a.username,km)
+    if(updates.length){
+     try{
+      const result=await DB.updateSubmissionStatusesCloud(a.username,updates,gasKey());
+      Object.keys(result.updated).forEach(id=>result.updated[id]?km[id]=result.updated[id]:delete km[id]);
+      DB.setKumpul(a.username,km)
+     }catch(error){
+      dlg.close();draw();toast("Akun "+a.username+" diperbarui, tetapi status pengumpulan gagal disinkronkan: "+error.message,1);return
+     }
+    }
    }
    dlg.close();draw();toast("Akun "+a.username+" diperbarui di cloud"+(pw?" (sandi diganti).":"."));return;
   }catch(error){toast("Gagal menyimpan akun: "+error.message,1);return}
