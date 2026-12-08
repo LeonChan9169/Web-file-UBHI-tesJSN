@@ -100,10 +100,11 @@
 
   /* ---------- Hero Sambutan ---------- */
   .sambutan{height:auto;min-height:420px;margin:14px 0 22px;border-radius:20px}
-  .sb-tk{position:relative;max-width:100%;padding:58px 18px 64px}   /* 58px atas: ruang untuk tombol jeda */
-  .sb-tk h1{font-size:clamp(24px,6.5vw,32px);white-space:normal;overflow-wrap:anywhere}
+  .sb-tk{position:relative;max-width:100%;padding:54px 16px 56px}   /* 54px atas: ruang untuk tombol jeda; 56px bawah: ruang petunjuk gulir */
+  .sb-tk h1{font-size:clamp(20px,5.8vw,26px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
   .sb-tk h1 .sb-t{white-space:pre-wrap}
-  .sb-p{font-size:15px;line-height:1.55;min-height:calc(1.55em*4)}
+  .sb-p{margin-top:12px;font-size:13.5px;line-height:1.5;min-height:calc(1.5em*4)}
+  .sb-d{margin-top:8px;font-size:12.5px;line-height:1.45}
   .sb-jeda{top:12px;right:12px;height:34px;padding:0 12px;font-size:12px}
   .sb-pill{max-width:100%}
 
